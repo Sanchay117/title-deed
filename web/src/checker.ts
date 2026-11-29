@@ -122,7 +122,7 @@ export function explainRevert(data: Hex | undefined): string {
     let detail = "";
     if (e.errorName === "TitleAlreadyMoved") {
       const [exp, act] = e.args as readonly [bigint, bigint];
-      detail = ` (offer was for sale ${exp + 1n}, the plot has had ${act} sale${act === 1n ? "" : "s"})`;
+      detail = ` (the offer was made when the plot had ${exp} sale${exp === 1n ? "" : "s"}; it has had ${act} since)`;
     }
     if (e.errorName === "BridgeCallFailed") {
       const inner = e.args[0] as Hex;

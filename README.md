@@ -23,7 +23,7 @@ A registry contract on QoreChain's EVM lane where a sale is one transaction that
 
 ## How it works
 
-1. **The seller signs the offer in plain words.** Plot, buyer, price, deadline and the deed's SHA-256, as text the seller can read in the QoreX wallet. The signature is ML-DSA-87 (NIST FIPS 204), in QoreX's message-signing format.
+1. **The seller signs the offer in plain words.** Plot, buyer, price, deadline and the deed's SHA-256, as plain text the seller reads before signing. The signature is ML-DSA-87 (NIST FIPS 204), in QoreX's message-signing format. In the demo run the CLI signs with test keys through the SDK's `pqcSign`.
 2. **The buyer pays inside a tight window.** QoreChain admits an Ethereum-style transaction only while the account has an EVM window, opened with both of the account's keys. The buyer's window admits one transaction, to Title Deed only, for the price plus fee.
 3. **One transaction moves everything.** `TitleDeed.buy` checks the seller's signature against the key the seller registered on chain (`pqcKeyStatus`, then `pqcVerify`), moves the title, writes a receipt into `qday-receipts` on the Native lane through the cross-VM bridge, and pays the seller. If any part fails, all of it is undone.
 
@@ -79,6 +79,8 @@ Testnet accounts used (all listed on the project page):
 ## Limits
 
 - **One registrar key.** Registration needs one ML-DSA-87 signature from the registrar. A real land office would want several officials to sign; the contract checks one.
+- **"Can't be sold twice" holds inside the register.** Once a plot is registered, its title can't be sold twice. The contract can't stop a dishonest registrar from registering the same real land again as a new plot; every registration writes a public Native receipt, so a second one would be on the record for anyone to see.
+- **The rollback drills stay in the contract.** `drill` and `drillNativeRefuses` always revert, so anyone can call them and neither lane ever changes. They are kept so the two rollback proofs can be re-run against the live contract.
 - **Four attacks have no transaction hash.** The chain refused them before they reached a block, so the proof is the node's own refusal message, recorded in [run.json](web/public/run.json). `pnpm td demo` repeats all seven.
 - **The receipt carries a fingerprint, not the deed.** Receipt notes are capped at 140 characters, so each receipt holds the first 8 hex characters of the deed's SHA-256. The full hash is in the signed offer and on the EVM lane.
 - **Samples on a testnet.** The plot and the deed are labelled samples, not real land records, and test QOR has no value.

@@ -113,7 +113,7 @@
       ],
       "facts": {
         "owner still": "0x730Ba07cF45393028A548deB4849E9eC51AD60C3",
-        "buyer B spent": "0.175750 QOR (gas only: 0.075750)",
+        "buyer B spent": "0.175750 QOR, all of it fees: 0.100000 to open the window, 0.075750 gas for the refused buy. The 1 QOR price never left.",
         "receipts before → after": "76 → 76"
       }
     },

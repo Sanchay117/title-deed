@@ -308,6 +308,8 @@ figcaption strong { color: var(--kansa); font-weight: 500; }
   mask-composite: intersect;
 }
 .try-inner { width: var(--wrap); margin: 0 auto; padding: 168px 0 96px; }
+/* "Try it" links land on the heading, with the buttons in view, not on the horse above it */
+#try { scroll-margin-top: -140px; }
 .try .section-head { min-height: 330px; max-width: 36em; }
 .try .eyebrow { color: var(--seal-gold); }
 .try h2 { --ink: var(--patra); --wet: var(--seal-gold); max-width: 13ch; }
@@ -590,6 +592,7 @@ body.ready #attack-rows:not(.in) .verdict { opacity: 0; }
   .ring-sec, .judge, .attacks, .proof { padding: 60px 0; }
   .try .scene-img { width: 100%; height: 330px; aspect-ratio: auto; object-position: 80% 40%; }
   .try-inner { padding: 252px 0 60px; }
+  #try { scroll-margin-top: -224px; }
   .try .section-head { min-height: 0; }
   .try-grid { grid-template-columns: 1fr; }
   .try-card { padding: 20px 18px 18px; }

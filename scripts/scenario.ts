@@ -228,7 +228,7 @@ export async function demo(): Promise<void> {
     ],
     facts: {
       "owner still": (await plot(nextId)).owner,
-      "buyer B spent": `${(Number(bBefore - bAfter) / 1e18).toFixed(6)} QOR (gas only: ${(Number(bGas) / 1e18).toFixed(6)})`,
+      "buyer B spent": `${(Number(bBefore - bAfter) / 1e18).toFixed(6)} QOR, all of it fees: ${(Number(bBefore - bAfter - bGas) / 1e18).toFixed(6)} to open the window, ${(Number(bGas) / 1e18).toFixed(6)} gas for the refused buy. The ${(Number(price) / 1e18).toString()} QOR price never left.`,
       "receipts before → after": `${cBefore2} → ${await receiptCount()}`,
     },
   });

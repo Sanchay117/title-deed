@@ -49,6 +49,9 @@ function logger(ol: HTMLOListElement): Log {
       li.className = "try-verdict";
       li.innerHTML = `<span class="stamp-mark ${ok ? "ok" : ""}">${esc(word)}</span><span class="try-v">${html}</span>`;
       ol.append(li);
+      // On a phone the verdict lands below the fold: bring it up, unless it is already in view.
+      const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      li.scrollIntoView({ block: "nearest", behavior: still ? "auto" : "smooth" });
     },
   };
 }

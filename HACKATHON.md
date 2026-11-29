@@ -128,6 +128,16 @@ Blind judge 2 (Sonnet subagent, 29 Nov, on the live site, told to assume a good 
 - "Nobody can sell it twice" read as an overclaim for a real registry (one registrar key, sample deed) → Limits section covers it; tagline kept
 - Ring story still felt long before the proof; engraving credit still unattributed
 
+Blind judge 3 (Opus subagent, 30 Nov, live site at desktop and 375 px, video and X post): **about 80.5/100** (Works 9, Tech 9, PQ 8, Originality 6, Clarity 7). Finished the whole judge path (forge, replay, real sale, tx checks) and checked txs over RPC itself: the buy, B's revert, receipts #75 and #76, the window's max_txs 1 and single target.
+- B's spend line "0.175750 QOR (gas only: 0.075750)" left 0.1 QOR unexplained → it is the Native window tx fee; run.json and `scenario.ts` now say "all of it fees: 0.100000 to open the window, 0.075750 gas for the refused buy. The 1 QOR price never left." → re-tested on live: no (checked locally)
+- Replay verdict "offer was for sale 1, the plot has had 1 sale" didn't match `TitleAlreadyMoved(0, 1)` → now "the offer was made when the plot had 0 sales; it has had 1 since" → re-tested on live: no (checked locally)
+- "Try it" links landed with the forge button below the fold; on phone the verdict landed below the fold → `#try` scroll margin skips the art above the heading; the verdict scrolls into view → re-tested on live: no (checked locally at 375 px: button at 513 of 812, verdict in view)
+- "Signs ... in the QoreX wallet" not shown: every signature in the run comes from CLI-held test keys → README, site and form now say QoreX's message-signing format, and that the demo signs with test keys
+- `drill()` and `drillNativeRefuses()` ship in the deployed contract; "nobody can sell it twice" holds only inside the register (the registrar could register the same land again) → both in README Limits now
+- Originality 6: the EVM action plus a `qday-receipts` note is the workshop pattern (also Haven Ledger, Mentari, Sealbook); its ask, a Native lien book that can refuse a sale, needs our own Native contract (two governance votes), so not before the deadline
+- Open, the user's call: HACKATHON.md is public and reads as strategy ("what would score a 10", rival named as the bar); engraving art still uncredited; YouTube page has no description or links; X display name "Foobar"
+- Not on build.qorechain.io/projects yet (not submitted), so Verified badges couldn't be checked
+
 ## Links
 - Live (no sign-up): https://title-deed.vercel.app/
 - Video: https://youtu.be/x6gMcF6n_iA (trailer for X: film/out/title-deed-trailer.mp4)

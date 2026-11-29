@@ -20,7 +20,7 @@ A family in Lucknow pays for a plot. The money goes through a bank and the title
 
 So I built Title Deed, a land register where the money, the title and a public receipt move in one transaction, or nothing moves.
 
-1. The seller signs the offer in plain words (plot, buyer, price, deadline) with a post-quantum ML-DSA-87 key in the QoreX wallet.
+1. The seller signs the offer in plain words (plot, buyer, price, deadline) with a post-quantum ML-DSA-87 key, in QoreX's message-signing format. (In the demo run, test keys held by the CLI sign it.)
 2. The buyer pays from a window that can only reach Title Deed, once, for the price.
 3. One transaction checks the seller's signature, moves the title on the EVM lane, writes a receipt on the Native lane and pays the seller. If any part fails, all of it is undone.
 
