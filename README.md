@@ -103,7 +103,7 @@ pnpm tsx scripts/try-live.ts   # the site's two live attempts, from Node; sends 
 
 ## Credits
 
-- QoreChain kits: `@qorechain/sdk`, `@qorechain/evm`, `@qorechain/qoresign`, `@qorechain/pqc` (Apache-2.0).
+- QoreChain kits: `@qorechain/sdk`, `@qorechain/evm`, `@qorechain/pqc` (Apache-2.0).
 - The `qday-receipts` Native contract and the window, vault and cross-VM patterns from [qorechain/build-before-qday](https://github.com/qorechain/build-before-qday) workshops 2 and 3 (Apache-2.0).
 - `viem`, `cosmjs`, Foundry and `forge-std`, Vite. Fonts: Rozha One and Hind (Indian Type Foundry), IBM Plex Mono (SIL OFL).
 - Rome's sale by bronze and scales: Gaius, Institutes 1.119 ([Latin](https://thelatinlibrary.com/gaius1.html), [English summary](https://en.wikipedia.org/wiki/Mancipatio)). Deeds bound with a cord and sealed against forgers: [Suetonius, Nero 17](https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Suetonius/12Caesars/Nero*.html#17).
