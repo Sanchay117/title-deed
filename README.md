@@ -1,11 +1,14 @@
 # Title Deed
 
+[![Built on QoreChain](https://build.qorechain.io/badge/title-deed.svg)](https://build.qorechain.io/p/title-deed)
+
 **Land that moves only with the money.** A land sale on QoreChain where the buyer's money, the title and a public receipt move in one transaction, across the EVM and Native lanes, or nothing moves. Every change of title needs a post-quantum ML-DSA-87 signature, so a stolen classical key can't sell your land.
 
 Built for [Build Before Q-Day](https://build.qorechain.io/), Cross-VM category. Runs on the QoreChain testnet (`qorechain-diana`, EVM chain id 9800). Test QOR has no value; the plot and the deed are labelled samples.
 
 - **Try it (no wallet, no sign-up):** [title-deed.vercel.app](https://title-deed.vercel.app/). Press **Try to take the plot** to forge the owner's post-quantum signature yourself, or replay the double sale, against the live contract.
 - **Video (2:34):** https://youtu.be/x6gMcF6n_iA
+- **Project page:** [build.qorechain.io/p/title-deed](https://build.qorechain.io/p/title-deed)
 - **Contract (EVM lane):** `TitleDeed` at [`0x1687552822cd39607faf5781010ffb125d5728b0`](https://title-deed.vercel.app/?tx=0xdf86bbec6f51baad878bf111ce59827df4e972cb79b302154fd3026832d2714a) (`qor1z6r422pze5ukqla027qszrlmzfw4w29sjg5498`)
 - **Receipt book (Native lane):** `qday-receipts` at `qor1xjayq5ev55tkzpml9klxwyshr7gdrha0nurha9jhm0f0gdckksgs3gltw8`
 
