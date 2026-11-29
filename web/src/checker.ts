@@ -146,9 +146,9 @@ async function checkEvm(hash: Hex, ctx: Ctx): Promise<Result> {
       drill = f.functionName === "drill" || f.functionName === "drillNativeRefuses";
       const a = f.args as readonly unknown[];
       if (f.functionName === "buy") {
-        call = `buy plot ${a[0]} as sale ${(a[1] as bigint) + 1n}, with the seller's ${(((a[4] as Hex).length - 2) / 2).toLocaleString("en-US")}-byte ML-DSA-87 signature`;
+        call = `buy plot ${a[0]} as sale ${(a[1] as bigint) + 1n}, with a ${(((a[4] as Hex).length - 2) / 2).toLocaleString("en-US")}-byte ML-DSA-87 signature in the seller's name`;
       } else if (f.functionName === "register") {
-        call = `register a plot for ${ctx.nameOf(a[0] as string)}, with the registrar's ${(((a[3] as Hex).length - 2) / 2).toLocaleString("en-US")}-byte ML-DSA-87 signature`;
+        call = `register a plot for ${ctx.nameOf(a[0] as string)}, with a ${(((a[3] as Hex).length - 2) / 2).toLocaleString("en-US")}-byte ML-DSA-87 signature in the registrar's name`;
       } else if (f.functionName === "drill") {
         call = `drill on plot ${a[0]}: write the Native receipt, then fail on the EVM side`;
       } else if (f.functionName === "drillNativeRefuses") {
