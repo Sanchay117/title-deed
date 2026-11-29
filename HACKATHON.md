@@ -122,7 +122,7 @@ Blind judge 1 (Sonnet subagent, 29 Nov, on localhost with the submission text on
 - Chola ring story felt like a detour before the proof → kept; "See the real sale" skips straight to the proof
 
 ## Links
-- Live (no sign-up): (user deploys on Vercel)
+- Live (no sign-up): https://title-deed.vercel.app/
 - Video:
 - Code: https://github.com/Sanchay117/title-deed
 - Social post:
