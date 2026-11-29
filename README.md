@@ -6,7 +6,10 @@ Built for [Build Before Q-Day](https://build.qorechain.io/), Cross-VM category. 
 
 - **Try it (no wallet, no sign-up):** _live link added at deploy_
 - **Video (under 3 minutes):** _link_
-- **Contract:** _address added at deploy_
+- **Contract (EVM lane):** `TitleDeed` at [`0x1687552822cd39607faf5781010ffb125d5728b0`](https://dashboard.qorechain.io/explorer/tx/0xdf86bbec6f51baad878bf111ce59827df4e972cb79b302154fd3026832d2714a) (`qor1z6r422pze5ukqla027qszrlmzfw4w29sjg5498`)
+- **Receipt book (Native lane):** `qday-receipts` at `qor1xjayq5ev55tkzpml9klxwyshr7gdrha0nurha9jhm0f0gdckksgs3gltw8`
+
+![Title Deed](docs/featured.png)
 
 ## The problem
 
@@ -37,7 +40,41 @@ A registry contract on QoreChain's EVM lane where a sale is one transaction that
 
 ## Proof
 
-_The recorded testnet run goes here: the sale, the refused double sale, the rollback drills and the leaked-key attacks, each with its transaction link._
+Recorded on `qorechain-diana` on 29 Nov 2026 by `pnpm td demo` ([web/public/run.json](web/public/run.json)). The plot is a labelled sample; test QOR has no value.
+
+> The QoreChain explorer opens on mainnet. Click **Mainnet** in its top bar once to switch to **Testnet**, then these links resolve.
+
+| What happened | Result | Transaction |
+|---|---|---|
+| The registrar signs plot 1 onto the register (ML-DSA-87, 4,627-byte signature). Title on EVM and Native receipt #75, one transaction | success | [0x8eb9…5d21](https://dashboard.qorechain.io/explorer/tx/0x8eb9c7b3ad19e099d4bfcc9dd35684118e75f092a9e920e5995f24ef42285d21) |
+| The seller signs two offers for plot 1, to buyer A and to buyer B | both valid | off chain |
+| Buyer A opens a window: 1 transaction, to TitleDeed only, price plus fee | success | [F8A4…9729](https://dashboard.qorechain.io/explorer/tx/F8A40830175417A387E191BF9A5E15F72A247A69C1820CD19EDE578440829729) |
+| Buyer A pays 1 QOR: title to A, seller paid 1 QOR, Native receipt #76, one transaction | success | [0x6b69…b379](https://dashboard.qorechain.io/explorer/tx/0x6b69a340aaafa232e611d37dea7d60c9a76934eb757ae8209dba438b006bb379) |
+| Buyer B pays with the second offer | refused, `TitleAlreadyMoved(0, 1)`; B's 1 QOR never left, receipts stayed at 76 | [0x647e…8b14](https://dashboard.qorechain.io/explorer/tx/0x647e5266c7c46606af8817d2e1d076008d55557bff69876415f044f839fa8b14) |
+| Drill 1: the Native receipt is written, then the EVM side fails | whole transaction undone, no receipt | [0x9b1d…40c6](https://dashboard.qorechain.io/explorer/tx/0x9b1deb4dd9aa28a6890ec28d52378f21392ede91191dbeb8159338c842d140c6) |
+| Drill 2: the title moves on EVM, then the Native contract refuses | whole transaction undone, title unchanged | [0x1a99…6cfa](https://dashboard.qorechain.io/explorer/tx/0x1a99e2d261ef9b3a6d07b32e71d4327f1c3ba415d237e9884071d030748d6cfa) |
+
+**An attacker holds buyer A's classical (secp256k1) key. 7 of 7 attempts refused:**
+
+| Attempt | Refused by |
+|---|---|
+| Send buyer A's QOR to the attacker (classical signature only) | the chain: `hybrid PQC signature required` (never reached a block) |
+| Open an EVM window on buyer A's account | the chain: `hybrid PQC signature required` (never reached a block) |
+| Send QOR from buyer A's account on the EVM lane | the chain: A's window lists only TitleDeed and is used up |
+| Sell A's plot to the attacker with an offer signed by a fresh ML-DSA-87 key | the contract: `BadPqcSignature()`, [0xaed6…3381](https://dashboard.qorechain.io/explorer/tx/0xaed66738c7f6c26113af06752434ec7a1903c7e58741cbc47fcf05fca2233381) |
+| Reuse the seller's old offer to buyer B | the contract: `TitleAlreadyMoved(0, 1)`, [0xe0fb…cbf7](https://dashboard.qorechain.io/explorer/tx/0xe0fb76bb3fb42655548979547e3459ca10c677043a51fce27fffaf3f898bcbf7) |
+| Replace buyer A's ML-DSA-87 key with the attacker's | the chain: `PQC key maintenance from a keyed account needs the hybrid signature` |
+| Put a second title for plot 1 on the register, in the attacker's name | the contract: `BadPqcSignature()`, [0x7ec8…6ea2](https://dashboard.qorechain.io/explorer/tx/0x7ec8196cbf1fb8946c3548927b84dd6741ff1c0582ac09546ddd91b79c5d6ea2) |
+
+Testnet accounts used (all listed on the project page):
+
+| Role | qor1 address | EVM address |
+|---|---|---|
+| registrar | `qor1w58qxz80m0emakp58j2ym7yy7fy4k4k0snv433` | `0x750e0308eFdbf3BeD8343C944df884F2495b56cF` |
+| seller | `qor12lc037jnjz9lvv9udlk7e2n62fusknty6af8hm` | `0x57F0f8fA53908Bf630bc6FEDECaA7A52790B4D64` |
+| buyer A | `qor1wv96ql852wfs9zj53h45sj0fa3g66cxru25jrg` | `0x730Ba07cF45393028A548deB4849E9eC51AD60C3` |
+| buyer B | `qor18xzq92m6rj8cm9heeul2qlczctgwnvwuk8sfqe` | `0x398402Ab7A1c8f8D96f9cF3EA07f02C2d0E9b1DC` |
+| attacker | `qor1za6rrgm8hctfv49zem8v0jnjamq67scyyg8an7` | `0x177431A367BE169654a2CeCec7Ca72EEc1af4304` |
 
 ## Run it yourself
 
@@ -59,7 +96,8 @@ pnpm --dir web dev
 - QoreChain kits: `@qorechain/sdk`, `@qorechain/evm`, `@qorechain/qoresign`, `@qorechain/pqc` (Apache-2.0).
 - The `qday-receipts` Native contract and the window, vault and cross-VM patterns from [qorechain/build-before-qday](https://github.com/qorechain/build-before-qday) workshops 2 and 3 (Apache-2.0).
 - `viem`, `cosmjs`, Foundry and `forge-std`, Vite. Fonts: Rozha One and Hind (Indian Type Foundry), IBM Plex Mono (SIL OFL).
-- Copper-plate history: Leiden University Libraries.
+- Photo of the Chola plates (Or. 1687): Leiden University Libraries, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Charter_issued_by_king_R%C4%81jendra_Chola_I_Or._1687.pdf), CC BY 4.0.
+- Landscape engravings (helmet, broken bridge, aqueduct): re-toned from a wallpaper set shared on X; creator not yet identified.
 - Built with an AI coding agent: see [AI_USAGE.md](AI_USAGE.md).
 
 ## Licence

@@ -1,0 +1,235 @@
+{
+  "network": "qorechain-diana",
+  "evmChainId": 9800,
+  "contract": "0x1687552822cd39607faf5781010ffb125d5728b0",
+  "contractQor": "qor1z6r422pze5ukqla027qszrlmzfw4w29sjg5498",
+  "receiptsContract": "qor1xjayq5ev55tkzpml9klxwyshr7gdrha0nurha9jhm0f0gdckksgs3gltw8",
+  "deployTx": "0xdf86bbec6f51baad878bf111ce59827df4e972cb79b302154fd3026832d2714a",
+  "ranAt": "2026-11-29T10:42:20.521Z",
+  "accounts": {
+    "registrar": {
+      "evm": "0x750e0308eFdbf3BeD8343C944df884F2495b56cF",
+      "qor": "qor1w58qxz80m0emakp58j2ym7yy7fy4k4k0snv433"
+    },
+    "seller": {
+      "evm": "0x57F0f8fA53908Bf630bc6FEDECaA7A52790B4D64",
+      "qor": "qor12lc037jnjz9lvv9udlk7e2n62fusknty6af8hm"
+    },
+    "buyerA": {
+      "evm": "0x730Ba07cF45393028A548deB4849E9eC51AD60C3",
+      "qor": "qor1wv96ql852wfs9zj53h45sj0fa3g66cxru25jrg"
+    },
+    "buyerB": {
+      "evm": "0x398402Ab7A1c8f8D96f9cF3EA07f02C2d0E9b1DC",
+      "qor": "qor18xzq92m6rj8cm9heeul2qlczctgwnvwuk8sfqe"
+    },
+    "mallory": {
+      "evm": "0x177431A367BE169654a2CeCec7Ca72EEc1af4304",
+      "qor": "qor1za6rrgm8hctfv49zem8v0jnjamq67scyyg8an7"
+    }
+  },
+  "plotId": "1",
+  "price": "1 QOR",
+  "steps": [
+    {
+      "key": "register",
+      "title": "The registrar puts the plot on the register",
+      "txs": [
+        {
+          "label": "registrar opens a scoped EVM window (hybrid ML-DSA-87 signature)",
+          "lane": "native",
+          "hash": "7DAAF751D7D456BD614E73956A2D800B2630C67A817EED57F8E4B18B0227BEAF",
+          "status": "success"
+        },
+        {
+          "label": "register: title on EVM + receipt on Native, one transaction",
+          "lane": "evm",
+          "hash": "0x8eb9c7b3ad19e099d4bfcc9dd35684118e75f092a9e920e5995f24ef42285d21",
+          "status": "success"
+        }
+      ],
+      "facts": {
+        "plot": "1",
+        "label": "Khasra 112/4, Gomti Nagar, Lucknow (sample)",
+        "owner": "0x57F0f8fA53908Bf630bc6FEDECaA7A52790B4D64",
+        "record sha256": "0x192746ce6b29df2103c0d1a87531afcc91e80949302a7776b0a935738a00fcb8",
+        "Native receipt": "#75",
+        "receipts before → after": "74 → 75"
+      }
+    },
+    {
+      "key": "offers",
+      "title": "The seller signs two offers for the same plot",
+      "txs": [],
+      "facts": {
+        "offer to buyer A": "4627-byte ML-DSA-87 signature",
+        "offer to buyer B": "4627-byte ML-DSA-87 signature",
+        "deed sha256": "0x13b969ee78a9f1365edffd2142ef074484fba81395d022fc5c097ba0bebe8fd3",
+        "valid until": "2026-11-29T11:42:38.000Z",
+        "signed text (offer to A)": "Title Deed: sale offer\nregistry: 0x1687552822cd39607faf5781010ffb125d5728b0\nplot: 1 (Khasra 112/4, Gomti Nagar, Lucknow (sample))\nsale number: 1\nseller: 0x57f0f8fa53908bf630bc6fedecaa7a52790b4d64\nbuyer: 0x730ba07cf45393028a548deb4849e9ec51ad60c3\nprice: 1.000000 QOR\nvalid until: 1795952558 (unix time)\ndeed sha256: 13b969ee78a9f1365edffd2142ef074484fba81395d022fc5c097ba0bebe8fd3"
+      }
+    },
+    {
+      "key": "sale",
+      "title": "Buyer A pays: title, money and receipt move together",
+      "txs": [
+        {
+          "label": "buyer A opens a window: 1 transaction, to TitleDeed only, price plus fee",
+          "lane": "native",
+          "hash": "F8A40830175417A387E191BF9A5E15F72A247A69C1820CD19EDE578440829729",
+          "status": "success"
+        },
+        {
+          "label": "buy: title to A + seller paid + Native receipt, one transaction",
+          "lane": "evm",
+          "hash": "0x6b69a340aaafa232e611d37dea7d60c9a76934eb757ae8209dba438b006bb379",
+          "status": "success"
+        }
+      ],
+      "facts": {
+        "owner now": "0x730Ba07cF45393028A548deB4849E9eC51AD60C3",
+        "seller received": "1.000000 QOR",
+        "receipts before → after": "75 → 76",
+        "Native receipt": "#76 \"TD1 sale p=1 n=1 from=57f0f8fa53908bf630bc6fedecaa7a52790b4d64 to=730ba07cf45393028a548deb4849e9ec51ad60c3 uqor=1000000 d=13b969ee\" from qor1z6r422pze5ukqla027qszrlmzfw4w29sjg5498 at block 10964764"
+      }
+    },
+    {
+      "key": "double-sale",
+      "title": "Buyer B pays with the second offer: refused",
+      "txs": [
+        {
+          "label": "buyer B opens a window",
+          "lane": "native",
+          "hash": "CFA21C3D2502D458C86704312FEBA28B9FB7B20335AC776A8C8C61F8639EDEF0",
+          "status": "success"
+        },
+        {
+          "label": "buy with the second offer",
+          "lane": "evm",
+          "hash": "0x647e5266c7c46606af8817d2e1d076008d55557bff69876415f044f839fa8b14",
+          "status": "reverted",
+          "reason": "TitleAlreadyMoved(0, 1)"
+        }
+      ],
+      "facts": {
+        "owner still": "0x730Ba07cF45393028A548deB4849E9eC51AD60C3",
+        "buyer B spent": "0.175750 QOR (gas only: 0.075750)",
+        "receipts before → after": "76 → 76"
+      }
+    },
+    {
+      "key": "drills",
+      "title": "Rollback drills: one lane fails, neither changes",
+      "txs": [
+        {
+          "label": "window",
+          "lane": "native",
+          "hash": "2E399F01DA0F7600D9D387409C8938EDEECF5BE408774C97C36650B5EAA2E44C",
+          "status": "success"
+        },
+        {
+          "label": "drill: Native receipt written, then the EVM side fails",
+          "lane": "evm",
+          "hash": "0x9b1deb4dd9aa28a6890ec28d52378f21392ede91191dbeb8159338c842d140c6",
+          "status": "reverted",
+          "reason": "DrillReverted()"
+        },
+        {
+          "label": "drillNativeRefuses: title moved on EVM, then Native refuses",
+          "lane": "evm",
+          "hash": "0x1a99e2d261ef9b3a6d07b32e71d4327f1c3ba415d237e9884071d030748d6cfa",
+          "status": "reverted",
+          "reason": "BridgeCallFailed(0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008163726f73732d564d2063616c6c206661696c65643a2072656675736564206f6e20707572706f736520627920746865204e617469766520636f6e74726163743a2065786563757465207761736d20636f6e7472616374206661696c65643a20436f736d5761736d20636f6e747261637420657865637574696f6e206661696c656400000000000000000000000000000000000000000000000000000000000000)"
+        }
+      ],
+      "facts": {
+        "owner still": "0x730Ba07cF45393028A548deB4849E9eC51AD60C3",
+        "receipts before → after": "76 → 76"
+      }
+    },
+    {
+      "key": "attacks",
+      "title": "An attacker with buyer A's classical key",
+      "txs": [
+        {
+          "label": "attacker's own window (for the two contract attempts)",
+          "lane": "native",
+          "hash": "00C0E66DA97EF81C8F865207814C47D28D66FE7F23B52FEA0BA2A526C7300328",
+          "status": "success"
+        },
+        {
+          "label": "attacker's window (fake title)",
+          "lane": "native",
+          "hash": "276C946CC17F6427A82A9AD28460C8E7165D69F40D8D935598E0FE99A35D020D",
+          "status": "success"
+        }
+      ],
+      "facts": {
+        "attempts": "7",
+        "blocked": "7",
+        "owner still": "0x730Ba07cF45393028A548deB4849E9eC51AD60C3"
+      }
+    }
+  ],
+  "attacks": [
+    {
+      "key": "native-transfer",
+      "attempt": "Send buyer A's QOR to the attacker",
+      "how": "native MsgSend signed with the classical key only",
+      "expected": "refused by the chain: A has an ML-DSA-87 key, so every native tx needs both signatures",
+      "result": "Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1wv96ql852wfs9zj53h45sj0fa3g66cxru25jrg has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required",
+      "blocked": true
+    },
+    {
+      "key": "open-window",
+      "attempt": "Open an EVM window on buyer A's account",
+      "how": "MsgOpenEVMWindow signed with the classical key only",
+      "expected": "refused by the chain: opening a window needs the hybrid signature",
+      "result": "Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1wv96ql852wfs9zj53h45sj0fa3g66cxru25jrg has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required",
+      "blocked": true
+    },
+    {
+      "key": "evm-send",
+      "attempt": "Send QOR from buyer A's account on the EVM lane",
+      "how": "an Ethereum-style transaction signed with A's secp256k1 key",
+      "expected": "refused: A's only window admitted one transaction, to TitleDeed, and it is used",
+      "result": "failed to broadcast transaction: the EVM authorisation window for qor1wv96ql852wfs9zj53h45sj0fa3g66cxru25jrg does not admit this transaction: the window does not list 0x177431A367BE169654a2CeCec7Ca72EEc1af4304 as an allowed recipient: EVM authorisation window exhausted: EVM authorisation window exha",
+      "blocked": true
+    },
+    {
+      "key": "forged-offer",
+      "attempt": "Sell buyer A's plot to the attacker for 0.000001 QOR",
+      "how": "a sale offer signed with an ML-DSA-87 key the attacker made (A's real one never left A)",
+      "expected": "refused by TitleDeed: pqcVerify checks the offer against the key A registered on chain",
+      "result": "reverted: BadPqcSignature()",
+      "blocked": true,
+      "tx": "0xaed66738c7f6c26113af06752434ec7a1903c7e58741cbc47fcf05fca2233381"
+    },
+    {
+      "key": "replay-offer",
+      "attempt": "Reuse the seller's old offer (to buyer B) to take the plot",
+      "how": "submit the second offer again, now that A owns the plot",
+      "expected": "refused: the offer names sale 1 and the old owner, and the title has moved",
+      "result": "reverted: TitleAlreadyMoved(0, 1)",
+      "blocked": true,
+      "tx": "0xe0fb76bb3fb42655548979547e3459ca10c677043a51fce27fffaf3f898bcbf7"
+    },
+    {
+      "key": "replace-key",
+      "attempt": "Replace buyer A's ML-DSA-87 key with the attacker's",
+      "how": "MsgRegisterPQCKey for a new key, signed with the classical key only",
+      "expected": "refused by the chain: the account already has a key; changing it needs the old one",
+      "result": "Broadcasting transaction failed with code 234 (codespace: pqc). Log: account qor1wv96ql852wfs9zj53h45sj0fa3g66cxru25jrg has a registered PQC key; register and migrate need its hybrid signature: PQC key maintenance from a keyed account needs the hybrid signature",
+      "blocked": true
+    },
+    {
+      "key": "fake-title",
+      "attempt": "Put a second title for the same plot on the register, in the attacker's name",
+      "how": "a registration signed with an ML-DSA-87 key that is not the registrar's",
+      "expected": "refused by TitleDeed: only the registrar's registered key can create a title",
+      "result": "reverted: BadPqcSignature()",
+      "blocked": true,
+      "tx": "0x7ec8196cbf1fb8946c3548927b84dd6741ff1c0582ac09546ddd91b79c5d6ea2"
+    }
+  ]
+}

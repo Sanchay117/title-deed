@@ -4,7 +4,7 @@ The source of truth for this entry. Check every decision against it, and keep it
 
 ## The event
 - **Name and link:** Build Before Q-Day: The QoreChain Developer Fest, https://build.qorechain.io/
-- **Track:** to be picked (see Ideas). Leaning Cross-VM.
+- **Track:** Cross-VM (entry: Title Deed).
 - **Deadline:** 2 Dec 2026 23:59 UTC = **Thu 3 Dec 2026 05:29 IST**. Target: submitted by Wed 2 Dec 23:00 IST.
 - **After the deadline:** checks 3 to 5 Dec, jury 6 to 15 Dec, winners at the live demo show 16 Dec, paid in stablecoin 17 to 22 Dec. Repos are read only after the deadline, except jury change requests to finalists (48 h to answer).
 - **Judges:** a jury (QoreChain team), after automatic and manual checks. People's Choice is a QoreX mainnet vote (wallets with 10+ QOR).
@@ -41,11 +41,11 @@ Same five for every category; what changes is what the jury checks under each (t
 | Clarity, UX and documentation | 15% | Plain README top, one-click demo, 3-minute video |
 
 ## Must-do items
-- [ ] Registration complete: GitHub, X and QoreX testnet address connected on build.qorechain.io (user)
-- [ ] Every team member registers individually
-- [ ] Public GitHub repo, **MIT or Apache-2.0** licence file
-- [ ] README crediting every kit, template and library used
-- [ ] Featured image
+- [x] Registration complete: GitHub, X and QoreX testnet address connected on build.qorechain.io (user, confirmed 29 Nov)
+- [x] Every team member registers individually (solo)
+- [x] Public GitHub repo, **MIT or Apache-2.0** licence file (github.com/Sanchay117/title-deed, Apache-2.0)
+- [x] README crediting every kit, template and library used
+- [x] Featured image (`docs/featured.png`, 1600x900; share card `web/public/og.png`)
 - [ ] Video, **up to 3 minutes**
 - [ ] Testnet address(es) used, listed on the project page (only listed qor1 addresses count for Verified)
 - [ ] Built during the event (fresh repo, commits from now)
@@ -101,13 +101,22 @@ Same five for every category; what changes is what the jury checks under each (t
 
 Public updates: one X post with #BuildBeforeQDay and @QoreChain when the core flow is live (Tue 1 Dec), one with the video before submitting.
 
+## On chain (diana)
+- TitleDeed `0x1687552822cd39607faf5781010ffb125d5728b0` (`qor1z6r422pze5ukqla027qszrlmzfw4w29sjg5498`), deploy tx `0xdf86…714a`, 29 Nov.
+- Demo run 29 Nov 10:42 UTC: plot 1 registered (receipt #75), sold to buyer A (receipt #76), buyer B refused `TitleAlreadyMoved(0, 1)`, both drills undone, 7 of 7 stolen-key attacks blocked. Recorded in `web/public/run.json`.
+- Re-running `pnpm td demo` registers a new plot and overwrites run.json; the site then shows that plot.
+
+## Sponsor gaps found (report early, as help)
+- Explorer deep links: `dashboard.qorechain.io/explorer/tx/<hash>` opens on mainnet (network is a `qore-network` cookie, no URL parameter), so a testnet link shows "Transaction Not Found" until the reader switches to Testnet. Suggest `?network=testnet`. Workaround on our site and README: a one-line tip.
+- Nice: the explorer already shows "Authorised by a PQC window" with the window tx on our EVM sale.
+
 ## Judge-test findings
 - [finding] → [fix] → [re-tested on live: yes/no]
 
 ## Links
-- Live (no sign-up):
+- Live (no sign-up): (user deploys on Vercel)
 - Video:
-- Code:
+- Code: https://github.com/Sanchay117/title-deed
 - Social post:
 
 ## Retro (after results)

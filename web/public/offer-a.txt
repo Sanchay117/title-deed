@@ -1,0 +1,9 @@
+Title Deed: sale offer
+registry: 0x1687552822cd39607faf5781010ffb125d5728b0
+plot: 1 (Khasra 112/4, Gomti Nagar, Lucknow (sample))
+sale number: 1
+seller: 0x57f0f8fa53908bf630bc6fedecaa7a52790b4d64
+buyer: 0x730ba07cf45393028a548deb4849e9ec51ad60c3
+price: 1.000000 QOR
+valid until: 1795952558 (unix time)
+deed sha256: 13b969ee78a9f1365edffd2142ef074484fba81395d022fc5c097ba0bebe8fd3
