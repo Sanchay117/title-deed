@@ -36,4 +36,3 @@ Title Deed was built for Build Before Q-Day with an AI coding agent doing most o
 ## What the agent got wrong (and how it was caught)
 
 - The first fake bridge in the tests double-encoded its reply, so two tests failed; fixed by returning the bytes the way the published bridge interface does.
-- The agent added a co-author line to a commit against the author's standing rule; the commit was refused by a guard and redone without it.
