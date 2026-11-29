@@ -272,13 +272,11 @@ async function main() {
     windowFor: (h) => windowFor(run, h),
   }));
   const sale = RUN.steps.find((s) => s.key === "sale")?.txs.find((t) => t.lane === "evm");
-  if (sale) {
-    const a = $<HTMLAnchorElement>("hero-tx");
-    if (a) {
+  if (sale)
+    document.querySelectorAll<HTMLAnchorElement>("#hero-tx, .sale-link").forEach((a) => {
       a.href = `?tx=${sale.hash}`;
       a.dataset.tx = sale.hash;
-    }
-  }
+    });
   const asked = new URLSearchParams(location.search).get("tx");
   if (asked && /^(0x)?[0-9a-fA-F]{64}$/.test(asked)) openChecker(asked);
   const repo = $<HTMLAnchorElement>("repo-link");
