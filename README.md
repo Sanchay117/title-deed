@@ -66,7 +66,7 @@ Recorded on `qorechain-diana` on 29 Nov 2026 by `pnpm td demo` ([web/public/run.
 | Replace buyer A's ML-DSA-87 key with the attacker's | the chain: `PQC key maintenance from a keyed account needs the hybrid signature` |
 | Put a second title for plot 1 on the register, in the attacker's name | the contract: `BadPqcSignature()`, [0x7ec8…6ea2](https://title-deed.vercel.app/?tx=0x7ec8196cbf1fb8946c3548927b84dd6741ff1c0582ac09546ddd91b79c5d6ea2) |
 
-Testnet accounts used (all listed on the project page):
+Testnet accounts used (the project page lists the contract and the first four; it takes five addresses):
 
 | Role | qor1 address | EVM address |
 |---|---|---|
