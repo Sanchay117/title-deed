@@ -74,6 +74,17 @@ export async function fees(): Promise<{ maxFeePerGas: bigint; maxPriorityFeePerG
   return { maxFeePerGas: base * 2n, maxPriorityFeePerGas: 1_000_000_000n };
 }
 
+/**
+ * A node's error as one clean line: the first line only, without a clause the node
+ * repeats at the end, and cut on a clause boundary rather than mid-word.
+ */
+export function chainError(message: string, max = 600): string {
+  const parts = message.split("\n")[0].split(": ");
+  while (parts.length > 1 && parts.slice(0, -1).some((p) => p.startsWith(parts[parts.length - 1]))) parts.pop();
+  while (parts.length > 1 && parts.join(": ").length > max) parts.pop();
+  return parts.join(": ");
+}
+
 /** Why a call reverted, as the contract's custom error name and args. */
 export function why(e: unknown): string {
   if (e instanceof BaseError) {

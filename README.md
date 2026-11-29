@@ -76,6 +76,13 @@ Testnet accounts used (all listed on the project page):
 | buyer B | `qor18xzq92m6rj8cm9heeul2qlczctgwnvwuk8sfqe` | `0x398402Ab7A1c8f8D96f9cF3EA07f02C2d0E9b1DC` |
 | attacker | `qor1za6rrgm8hctfv49zem8v0jnjamq67scyyg8an7` | `0x177431A367BE169654a2CeCec7Ca72EEc1af4304` |
 
+## Limits
+
+- **One registrar key.** Registration needs one ML-DSA-87 signature from the registrar. A real land office would want several officials to sign; the contract checks one.
+- **Four attacks have no transaction hash.** The chain refused them before they reached a block, so the proof is the node's own refusal message, recorded in [run.json](web/public/run.json). `pnpm td demo` repeats all seven.
+- **The receipt carries a fingerprint, not the deed.** Receipt notes are capped at 140 characters, so each receipt holds the first 8 hex characters of the deed's SHA-256. The full hash is in the signed offer and on the EVM lane.
+- **Samples on a testnet.** The plot and the deed are labelled samples, not real land records, and test QOR has no value.
+
 ## Run it yourself
 
 Needs Node 22+, pnpm and Foundry.

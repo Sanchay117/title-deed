@@ -38,10 +38,21 @@ const setText = (id: string, v: string) => {
   }
 };
 
+/** A chain error as recorded: drop a clause the node repeated (whole or cut short) at the end. */
+function tidy(reason: string): string {
+  const parts = reason.split(": ");
+  while (parts.length > 1) {
+    const last = parts[parts.length - 1];
+    if (!parts.slice(0, -1).some((p) => p.startsWith(last))) break;
+    parts.pop();
+  }
+  return parts.join(": ");
+}
+
 /** A revert that wraps Error(string), e.g. BridgeCallFailed(0x08c379a0…), shown as its message. */
 function readable(reason: string): string {
   const m = reason.match(/^(\w+)\((0x08c379a0[0-9a-fA-F]+)\)$/);
-  if (!m) return reason;
+  if (!m) return tidy(reason);
   try {
     const [msg] = decodeAbiParameters([{ type: "string" }], `0x${m[2].slice(10)}` as Hex);
     return `${m[1]}: "${msg}"`;

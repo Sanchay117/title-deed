@@ -33,7 +33,7 @@ import {
   sleep,
   wallet,
 } from "./lib.js";
-import { ABI, BYTECODE, fees, mldsa, plot, read, receipt, receiptCount, replyReceiptId, sendScoped, signBytes, why, revertData, decodeRevert } from "./chain.js";
+import { ABI, BYTECODE, fees, mldsa, plot, read, receipt, receiptCount, replyReceiptId, sendScoped, signBytes, why, revertData, decodeRevert, chainError } from "./chain.js";
 import { evmWindowCost } from "@qorechain/evm";
 import { evmToQor } from "@qorechain/sdk";
 
@@ -93,7 +93,7 @@ async function tryClassicalTransfer(from: Awaited<ReturnType<typeof account>>, t
     const h = await broadcast(from, [sendMsg(from.cosmos, to, 100_000n)], "classical");
     return `ACCEPTED ${h}`;
   } catch (e) {
-    return (e as Error).message.split("\n")[0].slice(0, 300);
+    return chainError((e as Error).message);
   }
 }
 
@@ -280,7 +280,7 @@ export async function demo(): Promise<void> {
     const h = await broadcast(buyerA, [openEvmWindowMsg({ sender: buyerA.cosmos, blocks: 100, maxTxs: 5, maxValue: 5_000_000n })], "classical");
     r6b = `ACCEPTED ${h}`;
   } catch (e) {
-    r6b = (e as Error).message.split("\n")[0].slice(0, 300);
+    r6b = chainError((e as Error).message);
   }
   attacks.push({
     key: "open-window",
@@ -298,7 +298,7 @@ export async function demo(): Promise<void> {
     const h = await wallet(buyerA).sendTransaction({ to: mallory.evm as Hex, value: 100_000_000_000_000_000n, gas: 21000n, ...f });
     r6c = `ACCEPTED ${h}`;
   } catch (e) {
-    r6c = why(e).split("\n")[0].slice(0, 300);
+    r6c = chainError(why(e));
   }
   attacks.push({
     key: "evm-send",
@@ -344,7 +344,7 @@ export async function demo(): Promise<void> {
     const h = await broadcast(buyerA, [buildRegisterPqcKeyMsg(buyerA.cosmos, { pqcKeypair: kp, proofOfPossession: pop })], "classical");
     r6f = `ACCEPTED ${h}`;
   } catch (e) {
-    r6f = (e as Error).message.split("\n")[0].slice(0, 300);
+    r6f = chainError((e as Error).message);
   }
   attacks.push({
     key: "replace-key",

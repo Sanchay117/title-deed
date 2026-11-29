@@ -111,7 +111,15 @@ Public updates: one X post with #BuildBeforeQDay and @QoreChain when the core fl
 - Nice: the explorer already shows "Authorised by a PQC window" with the window tx on our EVM sale.
 
 ## Judge-test findings
-- [finding] → [fix] → [re-tested on live: yes/no]
+Blind judge 1 (Sonnet subagent, 29 Nov, on localhost with the submission text only): **about 78/100** (Works 8, Tech 8, PQ 8, Originality 8, Clarity 7). It read the pitch correctly from the first three lines and finished the judge path with no help.
+- No public deploy and no video (its top deduction) → user deploys on Vercel; video next → re-tested on live: no
+- One attack's chain error was cut mid-word ("window exha") → page drops the clause the node repeated; `pnpm td demo` no longer clips at 300 characters → re-tested on live: no (checked locally)
+- Hero "Check it on chain ↗" looked like an external link that did the same job as the tx links → renamed "Check the sale live" (it opens the in-page check of the sale) → re-tested on live: no (checked locally)
+- Registrar is a single trusted signer; four attacks have no tx hash → README "Limits" section says both plainly, plus the 8-character deed fingerprint in the receipt
+- Explorer opens on mainnet → already handled by the in-page checker; once the site is live, point README proof links at `<site>/?tx=<hash>`
+- Wallpaper credit "creator not yet identified" looks unfinished → ask the user if they know the source
+- Repo has no description or topics → set on GitHub (needs the user's OK: public change)
+- Chola ring story felt like a detour before the proof → kept; "See the real sale" skips straight to the proof
 
 ## Links
 - Live (no sign-up): (user deploys on Vercel)
