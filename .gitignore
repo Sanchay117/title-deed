@@ -14,3 +14,5 @@ film/public/
 .DS_Store
 *.local.json
 .claude/settings.local.json
+# the build's private notes
+HACKATHON.md

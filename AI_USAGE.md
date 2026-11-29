@@ -31,7 +31,7 @@ Title Deed was built for Build Before Q-Day with an AI coding agent doing most o
 
 - The agent never trusted its own claims about the chain: every claim on the site comes from a transaction recorded by `pnpm td demo` (`web/public/run.json`), and the page reads the plot and the receipt live from the testnet.
 - The leaked-key attacks are real transactions and real refusals, not simulations, except where the chain refuses a transaction before it reaches a block (then the refusal message is recorded).
-- A blind judge test: a fresh agent with no context gets only the submission text, the links and the rubric, and reports where it got stuck. Findings and fixes are listed in `HACKATHON.md`.
+- A blind judge test: a fresh agent with no context gets only the submission text, the links and the rubric, and reports where it got stuck. Three such runs (29 and 30 Nov) led to the fixes in the commit history: a clearer first screen, the in-browser forge, plain-language refusals, and the README's Limits section.
 
 ## What the agent got wrong (and how it was caught)
 
