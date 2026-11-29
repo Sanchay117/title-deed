@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Title Deed: land that moves only with the money</title>
+    <meta name="description" content="A land sale on QoreChain where the buyer's money, the title and a public receipt move in one transaction, or nothing moves. Every change of title needs a post-quantum ML-DSA-87 signature." />
+    <meta property="og:title" content="Title Deed: land that moves only with the money" />
+    <meta property="og:description" content="Money, title and a public receipt in one transaction across QoreChain's EVM and Native lanes. A double sale is refused. A stolen classical key moves nothing." />
+    <meta property="og:image" content="/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/mark.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip" href="#judge">Skip to the real sale</a>
+
+    <header class="top">
+      <a class="brand" href="/" aria-label="Title Deed home">
+        <svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><use href="#mark" /></svg>
+        <span>Title Deed</span>
+      </a>
+      <nav>
+        <a href="#judge">The sale</a>
+        <a href="#attacks">Stolen key</a>
+        <a href="#how">How it works</a>
+        <a href="#proof">Proof</a>
+      </nav>
+    </header>
+
+    <main>
+      <!-- 1. Hero -->
+      <section class="hero">
+        <div class="hero-text">
+          <p class="eyebrow">QoreChain testnet · Cross-VM</p>
+          <h1>Land that moves only with the money.</h1>
+          <p class="lede">
+            Title Deed sells a plot in <strong>one transaction</strong>: the buyer's money, the title and a public
+            receipt move together across QoreChain's two lanes, or nothing moves. Every change of title needs a
+            post-quantum signature, so a stolen key can't sell your land.
+          </p>
+          <div class="actions">
+            <a class="btn" href="#judge" data-replay>Replay the real sale</a>
+            <a class="btn ghost" id="hero-tx" href="#proof">Check it on chain</a>
+          </div>
+          <dl class="live" aria-live="polite">
+            <div><dt>diana block</dt><dd id="live-block">…</dd></div>
+            <div><dt>plot <span id="live-plot-id">…</span> owner</dt><dd id="live-owner">…</dd></div>
+            <div><dt>Native receipt</dt><dd id="live-receipt">…</dd></div>
+            <div><dt>stolen-key attacks blocked</dt><dd id="live-attacks">…</dd></div>
+          </dl>
+        </div>
+
+        <figure class="plates" aria-label="Two copper plates on one sealed ring: the title on the EVM lane and the receipt on the Native lane">
+          <svg viewBox="0 0 520 560" role="img" aria-labelledby="plates-title">
+            <title id="plates-title">The title and the receipt, bound on one ring</title>
+            <defs>
+              <linearGradient id="copper" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#d9915f" />
+                <stop offset=".45" stop-color="#b0582f" />
+                <stop offset="1" stop-color="#7d3a1e" />
+              </linearGradient>
+              <linearGradient id="copper2" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#cf8656" />
+                <stop offset=".5" stop-color="#a24f2a" />
+                <stop offset="1" stop-color="#6e321a" />
+              </linearGradient>
+              <radialGradient id="bronze" cx=".35" cy=".3" r=".8">
+                <stop offset="0" stop-color="#9a7b4f" />
+                <stop offset=".6" stop-color="#5b4426" />
+                <stop offset="1" stop-color="#2b1e12" />
+              </radialGradient>
+              <filter id="engrave">
+                <feOffset dx="0" dy="1" />
+                <feGaussianBlur stdDeviation=".4" result="b" />
+                <feComposite in="SourceGraphic" in2="b" operator="over" />
+              </filter>
+            </defs>
+
+            <!-- back plate: Native receipt -->
+            <g class="plate plate-native" transform="translate(96 226) rotate(3)">
+              <rect width="400" height="250" rx="22" fill="url(#copper2)" />
+              <rect x="8" y="8" width="384" height="234" rx="16" fill="none" stroke="#f0b98c" stroke-opacity=".35" />
+              <circle cx="40" cy="125" r="15" fill="#3b2516" />
+              <text class="engr small" x="86" y="46">NATIVE LANE · qday-receipts</text>
+              <text class="engr big" x="86" y="96" id="pl-receipt">receipt #…</text>
+              <text class="engr" x="86" y="134" id="pl-note1">TD1 sale p=… n=…</text>
+              <text class="engr" x="86" y="162" id="pl-note2">from 0x…</text>
+              <text class="engr" x="86" y="190" id="pl-note3">to 0x…</text>
+              <text class="engr small" x="86" y="222" id="pl-height">block …</text>
+            </g>
+
+            <!-- front plate: EVM title -->
+            <g class="plate plate-evm" transform="translate(70 40) rotate(-3)">
+              <rect width="400" height="250" rx="22" fill="url(#copper)" />
+              <rect x="8" y="8" width="384" height="234" rx="16" fill="none" stroke="#f6c9a0" stroke-opacity=".4" />
+              <circle cx="40" cy="125" r="15" fill="#3b2516" />
+              <text class="engr small" x="86" y="46">EVM LANE · TitleDeed</text>
+              <text class="engr big" x="86" y="96" id="pl-plot">plot …</text>
+              <text class="engr" x="86" y="134" id="pl-label">Khasra 112/4, Gomti Nagar</text>
+              <text class="engr" x="86" y="162">owner now</text>
+              <text class="engr mono" x="86" y="190" id="pl-owner">0x…</text>
+              <text class="engr small" x="86" y="222" id="pl-sales">sales …</text>
+            </g>
+
+            <!-- the ring through both holes, and the seal -->
+            <g class="ring" transform="rotate(-8 123 258)">
+              <ellipse cx="123" cy="258" rx="26" ry="100" fill="none" stroke="url(#bronze)" stroke-width="11" />
+              <ellipse cx="123" cy="258" rx="26" ry="100" fill="none" stroke="#c9a46c" stroke-opacity=".35" stroke-width="2" />
+            </g>
+            <g class="seal" transform="translate(86 262)">
+              <circle r="40" fill="url(#bronze)" />
+              <circle r="33" fill="none" stroke="#e2c08a" stroke-opacity=".55" stroke-width="1.5" />
+              <use href="#mark-glyph" x="-17" y="-19" width="34" height="34" />
+              <text class="seal-text" y="26" text-anchor="middle">ML-DSA-87</text>
+            </g>
+          </svg>
+          <figcaption>Two plates, one ring, one seal: the title on the EVM lane and its receipt on the Native lane change in the same transaction. Live from the testnet.</figcaption>
+        </figure>
+      </section>
+
+      <!-- problem -->
+      <section class="problem">
+        <p class="big-number"><span>66%</span> of civil cases in India's district courts are about land or property.</p>
+        <p class="cite">DAKSH Access to Justice survey of 9,000 litigants, 2016. <a href="https://www.dakshindia.org/wp-content/uploads/2016/05/Daksh-access-to-justice-survey.pdf">source</a></p>
+        <p class="problem-text">
+          A family pays for a plot. The money goes through a bank; the title goes through a registrar. Two systems,
+          two moments, and room in between for a seller to take the money and sell the same plot again. Title Deed
+          closes the gap: <strong>the payment and the change of title are one act.</strong>
+        </p>
+      </section>
+
+      <!-- 2. The turn: the real run -->
+      <section id="judge" class="judge">
+        <header class="section-head">
+          <p class="eyebrow">The real sale, step by step</p>
+          <h2>The seller signed two offers for one plot. One buyer got it. The other kept their money.</h2>
+          <p class="note">Recorded on the QoreChain testnet (qorechain-diana) on <span id="run-date">…</span>. No wallet needed: every step links to its transaction. Test QOR has no value; the plot and deed are labelled samples.</p>
+        </header>
+        <ol class="steps" id="steps"><li class="empty">Loading the recorded run…</li></ol>
+      </section>
+
+      <!-- attacks -->
+      <section id="attacks" class="attacks">
+        <header class="section-head">
+          <p class="eyebrow">Steal the key</p>
+          <h2>An attacker holds buyer A's classical key. Here is everything they tried.</h2>
+          <p class="note">The classical (secp256k1) key is the one a quantum computer could one day derive from a public key. Every attempt below ran for real on the testnet.</p>
+        </header>
+        <div class="table-wrap">
+          <table class="attack-table">
+            <thead><tr><th>Attempt</th><th>How</th><th>What happened</th></tr></thead>
+            <tbody id="attack-rows"><tr><td colspan="3">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- how it works -->
+      <section id="how" class="how">
+        <header class="section-head">
+          <p class="eyebrow">How it works</p>
+          <h2>Three steps, one transaction.</h2>
+        </header>
+        <ol class="three">
+          <li>
+            <h3>The seller signs the offer in plain words</h3>
+            <p>Plot, buyer, price, deadline and the deed's fingerprint, as text they can read in the QoreX wallet. The signature is ML-DSA-87, a post-quantum scheme (NIST FIPS 204).</p>
+          </li>
+          <li>
+            <h3>The buyer pays inside a tight window</h3>
+            <p>Before an Ethereum-style payment can leave the buyer's account, QoreChain needs a window opened with both of the buyer's keys. Ours admits one transaction, to Title Deed only, for the price plus fee.</p>
+          </li>
+          <li>
+            <h3>One transaction moves everything</h3>
+            <p>The contract checks the seller's signature against the key the seller registered on chain, moves the title, writes a receipt on the Native lane through the cross-VM bridge, and pays the seller. If any part fails, all of it is undone.</p>
+          </li>
+        </ol>
+        <details class="offer">
+          <summary>Read the exact offer the seller signed</summary>
+          <pre id="offer-text">Loading…</pre>
+        </details>
+      </section>
+
+      <!-- the thread -->
+      <section class="thread">
+        <div class="thread-text">
+          <p class="eyebrow">Why copper</p>
+          <h2>The oldest Indian land titles still readable were bound on one ring, under one seal.</h2>
+          <p>
+            Kings recorded land grants on copper plates. A grant of several plates was held together by a ring
+            carrying the royal seal. The Chola charter granting the village of Anaimangalam is 21 plates on one bronze
+            ring under Rajendra Chola I's seal; it went back to India from Leiden in 2026, a thousand years on.
+            Forgers copied the plates anyway: historians list dozens of spurious grants.
+          </p>
+          <p>
+            Title Deed keeps the ring and changes the seal. Two records, the title and its receipt, can only change
+            together. The seal is a post-quantum signature, because a title has to outlive every key that signs it:
+            experts put the chance of a quantum computer that breaks today's signatures at 28 to 49% within ten years.
+          </p>
+          <p class="cite">
+            <a href="https://www.universiteitleiden.nl/en/news/2026/05/leiden-university-to-return-chola-plates-to-india">Leiden University, 2026</a> ·
+            <a href="https://halshs.archives-ouvertes.fr/halshs-01892990v1/file/%5B9783110541397%20-%20Manuscripts%20and%20Archives%5D%20Indian%20Copper-Plate%20Grants%20Inscriptions%20or%20Documents.pdf">Indian copper-plate grants (HAL)</a> ·
+            <a href="https://globalriskinstitute.org/publication/quantum-threat-timeline-report-2025b/">Global Risk Institute, Quantum Threat Timeline 2025</a>
+          </p>
+        </div>
+      </section>
+
+      <!-- proof -->
+      <section id="proof" class="proof">
+        <header class="section-head">
+          <p class="eyebrow">Check everything</p>
+          <h2>What is on chain, and where.</h2>
+        </header>
+        <dl class="facts" id="proof-facts"></dl>
+        <p class="note">
+          Run it yourself: <code>git clone</code> the repo, then <code>pnpm td accounts</code>, fund the registrar from the
+          faucet, <code>pnpm td setup</code>, <code>pnpm td deploy</code> and <code>pnpm td demo</code>. Contract tests:
+          <code>cd contracts &amp;&amp; forge test</code>.
+        </p>
+      </section>
+
+      <!-- close -->
+      <section class="close">
+        <svg class="mark big" viewBox="0 0 40 40" aria-hidden="true"><use href="#mark" /></svg>
+        <p>The money and the title, on one ring.</p>
+        <a class="btn" href="#judge">See the real sale</a>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <p>Title Deed is a testnet demo for Build Before Q-Day, the QoreChain developer fest. Test QOR has no value; the plot and deed are samples. Not legal advice and not a land registry.</p>
+      <p>Built with the QoreChain SDK, QoreSign, the EVM kit and the qday-receipts contract from the Build Before Q-Day workshops (Apache-2.0). Copper-plate history: Leiden University Libraries.</p>
+      <p><a id="repo-link" href="https://github.com/">Source on GitHub</a> · Apache-2.0</p>
+    </footer>
+
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <symbol id="mark-glyph" viewBox="0 0 40 40">
+        <rect x="9" y="7" width="24" height="16" rx="3" fill="none" stroke="#f1e2c4" stroke-width="2.2" />
+        <rect x="7" y="17" width="24" height="16" rx="3" fill="none" stroke="#f1e2c4" stroke-width="2.2" />
+        <ellipse cx="12" cy="20" rx="4" ry="11" fill="none" stroke="#f1e2c4" stroke-width="2.2" />
+      </symbol>
+      <symbol id="mark" viewBox="0 0 40 40">
+        <circle cx="20" cy="20" r="19" fill="#b0582f" />
+        <use href="#mark-glyph" x="0" y="0" width="40" height="40" />
+      </symbol>
+    </svg>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
