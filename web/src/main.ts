@@ -1,5 +1,5 @@
 import "./style.css";
-import { createPublicClient, defineChain, http, parseAbi, type Hex } from "viem";
+import { createPublicClient, decodeAbiParameters, defineChain, http, parseAbi, type Hex } from "viem";
 
 // Public QoreChain testnet endpoints. Since 28 Nov 2026 they answer browsers
 // directly (CORS), so this page reads the chain with no server in between.
@@ -52,6 +52,39 @@ const setText = (id: string, v: string) => {
   }
 };
 
+/** A revert that wraps Error(string), e.g. BridgeCallFailed(0x08c379a0…), shown as its message. */
+function readable(reason: string): string {
+  const m = reason.match(/^(\w+)\((0x08c379a0[0-9a-fA-F]+)\)$/);
+  if (!m) return reason;
+  try {
+    const [msg] = decodeAbiParameters([{ type: "string" }], `0x${m[2].slice(10)}` as Hex);
+    return `${m[1]}: "${msg}"`;
+  } catch {
+    return reason;
+  }
+}
+
+/** Run a callback once, the first time an element scrolls into view. */
+function whenSeen(els: Iterable<Element>, cb: (el: Element) => void, threshold = 0.3) {
+  const io = new IntersectionObserver(
+    (es) =>
+      es.forEach((e) => {
+        if (!e.isIntersecting) return;
+        io.unobserve(e.target);
+        cb(e.target);
+      }),
+    { threshold },
+  );
+  for (const el of els) io.observe(el);
+}
+
+function stampSeal() {
+  const seal = document.querySelector(".seal");
+  seal?.classList.remove("stamp");
+  void (seal as SVGElement | null)?.getBoundingClientRect();
+  seal?.classList.add("stamp");
+}
+
 /** Who is who, in words, for an address that appears in the run. */
 function nameOf(run: Run, addr: string): string {
   const a = addr.toLowerCase();
@@ -97,7 +130,7 @@ function renderSteps(run: Run) {
         .map(
           (t) =>
             `<li><span class="lane ${t.lane}">${t.lane}</span><span class="status ${esc(t.status)}">${esc(t.status)}</span>${txLink(t.hash)}<span>${esc(t.label)}</span>${
-              t.reason ? `<code>${esc(t.reason)}</code>` : ""
+              t.reason ? `<code>${esc(readable(t.reason))}</code>` : ""
             }</li>`,
         )
         .join("");
@@ -106,11 +139,7 @@ function renderSteps(run: Run) {
       }<dl class="facts">${facts}</dl></div></li>`;
     })
     .join("");
-  const io = new IntersectionObserver(
-    (es) => es.forEach((e) => e.isIntersecting && e.target.classList.add("in")),
-    { threshold: 0.35 },
-  );
-  ol.querySelectorAll(".step").forEach((el) => io.observe(el));
+  whenSeen(ol.querySelectorAll(".step"), (el) => el.classList.add("in"), 0.35);
 }
 
 function renderAttacks(run: Run) {
@@ -118,12 +147,13 @@ function renderAttacks(run: Run) {
   if (!tb) return;
   tb.innerHTML = run.attacks
     .map(
-      (a) =>
-        `<tr><td>${esc(a.attempt)}</td><td>${esc(a.how)}</td><td><span class="verdict ${a.blocked ? "blocked" : "open"}">${
+      (a, i) =>
+        `<tr style="--i:${i}"><td>${esc(a.attempt)}</td><td>${esc(a.how)}</td><td><span class="verdict ${a.blocked ? "blocked" : "open"}">${
           a.blocked ? "blocked" : "NOT blocked"
-        }</span><div class="result">${esc(a.result)}</div>${a.tx ? `<div>${txLink(a.tx)}</div>` : ""}</td></tr>`,
+        }</span><div class="result">${esc(readable(a.result))}</div>${a.tx ? `<div>${txLink(a.tx)}</div>` : ""}</td></tr>`,
     )
     .join("");
+  whenSeen([tb], (el) => el.classList.add("in"), 0.15);
   const n = run.attacks.filter((a) => a.blocked).length;
   setText("live-attacks", `${n} of ${run.attacks.length}`);
   $("live-attacks")?.classList.toggle("ok", n === run.attacks.length);
@@ -162,7 +192,10 @@ async function refreshPlot(stamp: boolean) {
   setText("live-plot-id", `#${id}`);
   setText("live-owner", `${nameOf(RUN, owner)}`);
   setText("pl-plot", `plot ${id}`);
-  setText("pl-label", label.replace(/ \(sample\)$/, "").slice(0, 34));
+  // the plate has room for about 30 characters: drop trailing ", place" parts until it fits
+  let place = label.replace(/ \(sample\)$/, "");
+  while (place.length > 30 && place.includes(", ")) place = place.slice(0, place.lastIndexOf(", "));
+  setText("pl-label", place.slice(0, 30));
   setText("pl-owner", `${owner.slice(0, 12)}…${owner.slice(-8)}`);
   setText("pl-sales", `${sales} sale${sales === 1n ? "" : "s"} · ${nameOf(RUN, owner)}`);
   if (sales > 0n) {
@@ -181,12 +214,7 @@ async function refreshPlot(stamp: boolean) {
       setText("pl-height", `block ${r.height} · sender = TitleDeed`);
     }
   }
-  if (stamp) {
-    const seal = document.querySelector(".seal");
-    seal?.classList.remove("stamp");
-    void (seal as SVGElement | null)?.getBoundingClientRect();
-    seal?.classList.add("stamp");
-  }
+  if (stamp) stampSeal();
 }
 
 async function tickBlock() {
@@ -197,7 +225,21 @@ async function tickBlock() {
   }
 }
 
+function motion() {
+  // the hero is cut in on load; headings are cut in as they scroll into view
+  requestAnimationFrame(() => document.body.classList.add("ready"));
+  const cuts = document.querySelectorAll(".section-head h2, .big-number, .bridge h2, .close-text p");
+  cuts.forEach((el) => el.classList.add("cut"));
+  whenSeen(cuts, (el) => el.classList.add("in"), 0.4);
+  // the seal comes down on the plates the first time they are seen
+  whenSeen(document.querySelectorAll(".plates"), () => {
+    document.querySelector(".plates")?.classList.add("in");
+    setTimeout(stampSeal, 700);
+  }, 0.45);
+}
+
 async function main() {
+  motion();
   tickBlock();
   setInterval(tickBlock, 4000);
   try {
@@ -227,10 +269,10 @@ async function main() {
     .then((x) => (x.ok ? x.text() : ""))
     .then((t) => t && ($("offer-text")!.textContent = t));
   try {
-    await refreshPlot(true);
-  } catch (e) {
+    await refreshPlot(false);
+  } catch {
     setText("live-owner", "read failed, retrying");
-    setTimeout(() => refreshPlot(true).catch(() => {}), 5000);
+    setTimeout(() => refreshPlot(false).catch(() => {}), 5000);
   }
   document.querySelectorAll("[data-replay]").forEach((b) => b.addEventListener("click", () => refreshPlot(true).catch(() => {})));
   setInterval(() => refreshPlot(false).catch(() => {}), 20000);
