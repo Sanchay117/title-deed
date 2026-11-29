@@ -6,7 +6,7 @@ Built for [Build Before Q-Day](https://build.qorechain.io/), Cross-VM category. 
 
 - **Try it (no wallet, no sign-up):** [title-deed.vercel.app](https://title-deed.vercel.app/)
 - **Video (under 3 minutes):** _link_
-- **Contract (EVM lane):** `TitleDeed` at [`0x1687552822cd39607faf5781010ffb125d5728b0`](https://dashboard.qorechain.io/explorer/tx/0xdf86bbec6f51baad878bf111ce59827df4e972cb79b302154fd3026832d2714a) (`qor1z6r422pze5ukqla027qszrlmzfw4w29sjg5498`)
+- **Contract (EVM lane):** `TitleDeed` at [`0x1687552822cd39607faf5781010ffb125d5728b0`](https://title-deed.vercel.app/?tx=0xdf86bbec6f51baad878bf111ce59827df4e972cb79b302154fd3026832d2714a) (`qor1z6r422pze5ukqla027qszrlmzfw4w29sjg5498`)
 - **Receipt book (Native lane):** `qday-receipts` at `qor1xjayq5ev55tkzpml9klxwyshr7gdrha0nurha9jhm0f0gdckksgs3gltw8`
 
 ![Title Deed](docs/featured.png)
