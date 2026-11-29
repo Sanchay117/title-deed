@@ -1,8 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
+  <!-- The Leiden plates, simplified: copper plates fanned in one ring, the seal at the front -->
   <circle cx="20" cy="20" r="19" fill="#b0582f"/>
-  <circle cx="20" cy="20" r="16.4" fill="none" stroke="#f1e2c4" stroke-opacity=".4" stroke-width="1"/>
-  <rect x="13" y="8" width="19" height="13" rx="2.5" fill="none" stroke="#f1e2c4" stroke-width="2.2"/>
-  <rect x="8" y="16.5" width="21" height="14" rx="2.5" fill="#f1e2c4"/>
-  <path d="M15.5 21.5h10.5M15.5 25.5h8" stroke="#b0582f" stroke-width="1.7" stroke-linecap="round"/>
-  <ellipse cx="11.6" cy="19.5" rx="2.7" ry="9" fill="none" stroke="#2b1e17" stroke-width="2.2"/>
+  <path d="M8.5 26 A11.5 5 0 0 1 31.5 26" fill="none" stroke="#2b1e17" stroke-width="2.6"/>
+  <g fill="#f1e2c4" stroke="#b0582f" stroke-width="1.1">
+    <rect x="17.3" y="8.5" width="5.4" height="18" rx="1" transform="rotate(-48 20 26)"/>
+    <rect x="17.3" y="8.5" width="5.4" height="18" rx="1" transform="rotate(48 20 26)"/>
+    <rect x="17.3" y="8.5" width="5.4" height="18" rx="1" transform="rotate(-24 20 26)"/>
+    <rect x="17.3" y="8.5" width="5.4" height="18" rx="1" transform="rotate(24 20 26)"/>
+    <rect x="17.3" y="8.5" width="5.4" height="18" rx="1"/>
+  </g>
+  <path d="M8.5 26 A11.5 5 0 0 0 31.5 26" fill="none" stroke="#2b1e17" stroke-width="2.6"/>
+  <circle cx="20" cy="31" r="4.4" fill="#2b1e17"/>
+  <circle cx="20" cy="31" r="2.3" fill="#f1e2c4"/>
 </svg>

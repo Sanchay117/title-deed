@@ -43,19 +43,8 @@ def gradient(size, stops, horizontal=True):
 
 
 def seal(size: int) -> Image.Image:
-    s = size * 8
-    k = s / 40
-    im = Image.new("RGBA", (s, s), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    cream, copper, ink = (241, 226, 196, 255), (176, 88, 47, 255), (43, 30, 23, 255)
-    d.ellipse([1 * k, 1 * k, 39 * k, 39 * k], fill=copper)
-    w = round(2.2 * k)
-    d.rounded_rectangle([13 * k, 8 * k, 32 * k, 21 * k], radius=2.5 * k, outline=cream, width=w)
-    d.rounded_rectangle([8 * k, 16.5 * k, 29 * k, 30.5 * k], radius=2.5 * k, fill=cream)
-    d.line([15.5 * k, 21.5 * k, 26 * k, 21.5 * k], fill=copper, width=round(1.7 * k))
-    d.line([15.5 * k, 25.5 * k, 23.5 * k, 25.5 * k], fill=copper, width=round(1.7 * k))
-    d.ellipse([8.9 * k, 10.5 * k, 14.3 * k, 28.5 * k], outline=ink, width=w)
-    return im.resize((size, size), Image.LANCZOS)
+    """The site mark, as rendered from mark.svg by scripts/icons.py."""
+    return Image.open(ROOT / "web" / "public" / "favicon-512.png").convert("RGBA").resize((size, size), Image.LANCZOS)
 
 
 def card(w: int, h: int, out: Path):

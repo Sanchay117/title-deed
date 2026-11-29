@@ -237,6 +237,7 @@ figcaption strong { color: var(--kansa); font-weight: 500; }
 .engr.small { font: 500 12px var(--mono); letter-spacing: .08em; opacity: .7; }
 .engr.mono { font-size: 15px; }
 .seal-text { font: 500 8.5px var(--mono); fill: #f1e2c4; letter-spacing: .06em; }
+.seal-glyph { --gap: #4a3628; }
 
 .plate-native { animation: drift-b 26s ease-in-out infinite alternate; transform-box: fill-box; }
 @keyframes drift-b { to { translate: 4px 3px; } }

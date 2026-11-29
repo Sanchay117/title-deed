@@ -1,47 +1,55 @@
-"""Draw the Title Deed seal (web/public/mark.svg) as PNG icons.
+"""Render web/public/mark.svg into the favicon and touch icons (macOS).
 
-Two copper plates on one ring, inside a copper seal. Drawn at 8x and scaled
-down so small sizes stay crisp. Run: python3 scripts/icons.py
+Quick Look (qlmanage) draws the SVG at 1024 px on white; the mark is a disc of
+radius 19 on a 40 grid, so a matching round mask gives a clean transparent
+edge. Run: python3 scripts/icons.py
 """
+import subprocess
+import tempfile
 from pathlib import Path
 from PIL import Image, ImageDraw
 
-OUT = Path(__file__).resolve().parent.parent / "web" / "public"
+ROOT = Path(__file__).resolve().parent.parent
+PUBLIC = ROOT / "web" / "public"
 COPPER = (176, 88, 47, 255)
-CREAM = (241, 226, 196, 255)
-RING = (241, 226, 196, 102)
-INK = (43, 30, 23, 255)
 
 
-def seal(size: int, full_bleed: bool = False) -> Image.Image:
-    s = size * 8
-    k = s / 40  # the SVG is drawn on a 40 x 40 grid
-    im = Image.new("RGBA", (s, s), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    if full_bleed:
-        d.rectangle([0, 0, s, s], fill=COPPER)
-    else:
-        d.ellipse([1 * k, 1 * k, 39 * k, 39 * k], fill=COPPER)
-    d.ellipse([3.6 * k, 3.6 * k, 36.4 * k, 36.4 * k], outline=RING, width=max(1, round(1 * k)))
-    w = round(2.2 * k)
-    # back plate (outline), front plate (solid, with two engraved lines), the ring through both
-    d.rounded_rectangle([13 * k, 8 * k, 32 * k, 21 * k], radius=2.5 * k, outline=CREAM, width=w)
-    d.rounded_rectangle([8 * k, 16.5 * k, 29 * k, 30.5 * k], radius=2.5 * k, fill=CREAM)
-    lw = round(1.7 * k)
-    d.line([15.5 * k, 21.5 * k, 26 * k, 21.5 * k], fill=COPPER, width=lw)
-    d.line([15.5 * k, 25.5 * k, 23.5 * k, 25.5 * k], fill=COPPER, width=lw)
-    d.ellipse([8.9 * k, 10.5 * k, 14.3 * k, 28.5 * k], outline=INK, width=w)
-    return im.resize((size, size), Image.LANCZOS)
+def render(svg: Path, size: int = 1024) -> Image.Image:
+    with tempfile.TemporaryDirectory() as out:
+        subprocess.run(["qlmanage", "-t", "-s", str(size), "-o", out, str(svg)], check=True, capture_output=True)
+        return Image.open(Path(out) / f"{svg.name}.png").convert("RGBA").copy()
 
 
-for name, size, bleed in (
-    ("favicon-32.png", 32, False),
-    ("favicon-192.png", 192, False),
-    ("favicon-512.png", 512, False),
-    ("apple-touch-icon.png", 180, True),
-):
-    seal(size, bleed).save(OUT / name)
-    print(OUT / name)
+def disc_mask(size: int, r_frac: float = 19 / 40) -> Image.Image:
+    big = size * 4
+    m = Image.new("L", (big, big), 0)
+    r = big * r_frac
+    c = big / 2
+    ImageDraw.Draw(m).ellipse([c - r, c - r, c + r, c + r], fill=255)
+    return m.resize((size, size), Image.LANCZOS)
 
-seal(48).save(OUT / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)])
-print(OUT / "favicon.ico")
+
+def main():
+    art = render(PUBLIC / "mark.svg")
+    n = art.width
+    art.putalpha(disc_mask(n))
+
+    def save(size: int, name: str):
+        art.resize((size, size), Image.LANCZOS).save(PUBLIC / name)
+        print(PUBLIC / name)
+
+    save(32, "favicon-32.png")
+    save(192, "favicon-192.png")
+    save(512, "favicon-512.png")
+    art.resize((48, 48), Image.LANCZOS).save(PUBLIC / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)])
+    print(PUBLIC / "favicon.ico")
+
+    # iOS draws its own rounded corners, so the touch icon is a full copper square
+    touch = Image.new("RGBA", (n, n), COPPER)
+    touch.alpha_composite(art)
+    touch.resize((180, 180), Image.LANCZOS).convert("RGB").save(PUBLIC / "apple-touch-icon.png")
+    print(PUBLIC / "apple-touch-icon.png")
+
+
+if __name__ == "__main__":
+    main()
