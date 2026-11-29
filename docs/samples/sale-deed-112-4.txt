@@ -1,0 +1,9 @@
+SAMPLE DEED FOR A TESTNET DEMO. NOT A REAL SALE DEED.
+
+Sale deed
+Property: Khasra 112/4, Gomti Nagar, Lucknow, 120 square metres (sample)
+Seller: the "seller" test account of the Title Deed demo
+Buyer: the buyer named in the signed offer
+Consideration: the price named in the signed offer, paid in the same
+transaction that moves the title on the QoreChain testnet (qorechain-diana).
+The seller hands over vacant possession on payment.

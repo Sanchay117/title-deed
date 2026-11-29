@@ -1,0 +1,8 @@
+SAMPLE RECORD FOR A TESTNET DEMO. NOT A REAL LAND RECORD.
+
+Record of rights (khatauni-style extract)
+District: Lucknow    Tehsil: Lucknow    Locality: Gomti Nagar
+Khasra (survey) number: 112/4
+Area: 120 square metres (residential plot)
+Recorded owner: the "seller" test account of the Title Deed demo
+Encumbrances: none recorded
