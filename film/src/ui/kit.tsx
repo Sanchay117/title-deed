@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import { createContext, useContext, type CSSProperties, type ReactNode } from "react";
 import { AbsoluteFill, Audio, Easing, interpolate, random, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { fonts, ink } from "../theme.ts";
 
@@ -119,9 +119,13 @@ export function Label({ children, color = ink.tamra, size = 18, style }: { child
   return <div style={{ fontFamily: fonts.mono, fontWeight: 500, fontSize: size, letterSpacing: size * 0.14, textTransform: "uppercase", color, whiteSpace: "nowrap", ...style }}>{children}</div>;
 }
 
+/** The scene frames whose sounds play; the trailer cuts a scene down to a few seconds of it. */
+export const SfxWindow = createContext<[number, number]>([0, Infinity]);
+
 /** A sound effect at frame `at` of the current sequence. */
 export function Sfx({ at, src, volume = 1 }: { at: number; src: string; volume?: number }) {
-  if (at < 0) return null;
+  const [from, to] = useContext(SfxWindow);
+  if (at < 0 || at < from || at > to) return null;
   return (
     <Sequence from={Math.round(at)} durationInFrames={240} name={`sfx ${src}`} layout="none">
       <Audio src={staticFile(`sfx/${src}.wav`)} volume={volume} />

@@ -4,7 +4,9 @@
 // a hall. It reads the narration's timing, so each section turns with its scene: quiet at the
 // start, arpeggios for Rome, a pulse under the real sale, a frame drum under the attacks, and a
 // D major chord on the last line, held under one bronze bell. The rest are the film's objects:
-// stamps, wax seals, wooden tablets, a cord, bronze on a scale, coins, a pen on paper.
+// stamps, wax seals, wooden tablets, a cord, bronze on a scale, coins, a pen on paper. The
+// trailer gets its own score at the end of the file: the same instruments at 96 BPM, with drums,
+// a hit on each act and a beat of silence before the hardest lines.
 //
 //   node scripts/sfx.ts        (after npm run voice)
 
@@ -12,6 +14,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { FPS, layout } from "../src/timeline.ts";
+import { BEAT, trailerLayout, type Act } from "../src/trailer.ts";
 
 const SR = 48000;
 const out = join(dirname(fileURLToPath(import.meta.url)), "..", "public", "sfx");
@@ -625,4 +628,172 @@ function drum(into: Float32Array, start: number, gain: number) {
   for (let i = 0; i < end.length; i++) end[i] *= Math.min(1, (end.length - i) / (1.5 * SR));
   wav("end", hall(end, 0.3, 2.8), 0.7);
   console.log(`score: ${LENGTH.toFixed(1)}s, bell at ${bell.toFixed(1)}s`);
+}
+
+// --- the trailer: the same lyre and strings, quicker, with drums, cut to the trailer's cuts ---
+
+// Hit: a boom for a cut, a low skin and a bronze ring in a hall.
+{
+  const x = buf(4);
+  thump(x, 0, 110, 34, 0.8, 1);
+  const n = buf(4);
+  burst(n, 0, 0.07, 0.7);
+  band(n, 60, 1600);
+  for (let i = 0; i < x.length; i++) x[i] += n[i];
+  kansa(x, 0.005, 146.83, 0.22, 0.7);
+  wav("hit", hall(lowpass(x, 5000), 0.34, 3), 0.85);
+}
+
+{
+  const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+  const manifestFile = join(root, "public", "vo", "manifest.json");
+  const trailer = trailerLayout(JSON.parse(readFileSync(manifestFile, "utf8")).lines);
+  const sec = (f: number) => f / FPS;
+  const LENGTH = sec(trailer.total) + 2;
+  const bell = sec(trailer.bell);
+  const beat = BEAT;
+  const bar = 4 * beat;
+
+  // Each act starts on the beat at or before its first word.
+  const acts: [number, Act][] = [];
+  for (const c of trailer.cuts) if (acts.at(-1)?.[1] !== c.act) acts.push([Math.floor(sec(c.first) / beat + 1e-6) * beat, c.act]);
+  acts[0][0] = 0;
+  const actOf = (time: number) => {
+    let k = 0;
+    while (k + 1 < acts.length && acts[k + 1][0] <= time + 1e-6) k++;
+    return k;
+  };
+
+  const Dm: [number, boolean] = [50, true];
+  const C: [number, boolean] = [48, false];
+  const Bb: [number, boolean] = [46, false];
+  const A: [number, boolean] = [45, false];
+  const Gm: [number, boolean] = [43, true];
+  const F: [number, boolean] = [53, false];
+  const D: [number, boolean] = [50, false];
+  const CHORDS: Record<Act, [number, boolean][]> = {
+    intro: [Dm, Dm, Bb, C],
+    rome: [Dm, C, Bb, A],
+    deed: [Dm, Bb, F, C],
+    proof: [A],
+    threat: [Gm, Gm],
+    attack: [Gm, Dm, Bb, A],
+    close: [Bb, Gm, A, A],
+  };
+
+  const lyre = buf(LENGTH);
+  const pad = buf(LENGTH);
+  const perc = buf(LENGTH);
+  // The beats of breath before a rest cut, where only the strings already sounding carry on.
+  const rests = trailer.cuts.filter((c) => c.rest).map((c) => [sec(c.first) - c.rest * beat - 0.02, sec(c.first) - 0.02]);
+  const quiet = (time: number) => rests.some(([a, b]) => time >= a && time < b);
+  const play = (time: number, midiNote: number, vel: number, bright = 0.5, long = 3) => {
+    if (quiet(time)) return;
+    const n = pluck(midi(midiNote), long, bright, 0.9965 + 0.002 * (1 - (midiNote - 40) / 40));
+    const s = at(time + 0.005 * noise());
+    for (let i = 0; i < n.length && s + i < lyre.length; i++) lyre[s + i] += n[i] * vel * (0.92 + 0.08 * noise());
+  };
+  /** Noise through a rising band, swelling into `end`, then cut. */
+  const riser = (end: number, seconds: number, gain: number) => {
+    const s = at(end - seconds);
+    let lp = 0;
+    let lp2 = 0;
+    for (let i = 0; i < seconds * SR && s + i < perc.length; i++) {
+      const u = i / (seconds * SR);
+      const a = Math.exp((-2 * Math.PI * (200 + 4800 * u * u)) / SR);
+      lp = (1 - a) * noise() + a * lp;
+      lp2 = (1 - a) * lp + a * lp2;
+      perc[s + i] += (lp - lp2) * 5 * gain * u * u;
+    }
+  };
+  const heart = (time: number, gain: number) => {
+    thump(perc, time, 75, 44, 0.16, gain);
+    thump(perc, time + 0.2, 70, 42, 0.14, gain * 0.7);
+  };
+
+  for (let k = 0; k * beat < LENGTH - 1; k++) {
+    const tb = k * beat;
+    if (tb >= bell - 0.05) break;
+    if (quiet(tb)) continue;
+    const ai = actOf(tb);
+    const [start, act] = acts[ai];
+    const since = Math.round((tb - start) / beat);
+    const list = CHORDS[act];
+    const [r, minor] = list[Math.floor(since / 4) % list.length];
+    const tones = [r, r + 7, r + 12, r + 12 + (minor ? 3 : 4), r + 19, r + 24];
+    const onBar = since % 4 === 0;
+    const next = acts[ai + 1]?.[0] ?? bell;
+    const len = Math.min(bar, next - tb, bell - tb);
+
+    if (act === "intro") {
+      clock(perc, tb, 0.16, 2100);
+      clock(perc, tb + beat / 2, 0.1, 1600);
+      if (onBar) {
+        // no heartbeat under the first line: its thump on "plot" turned it into "flood"
+        const opening = trailer.cuts[0];
+        if (tb > 0.2 && (tb < sec(opening.first) - 0.3 || tb > sec(opening.at + opening.voiced))) heart(tb, 0.5);
+        for (const m of [r - 12, r, r + 7]) strings(pad, tb, len, midi(m), 0.022, 1.4, 1.2);
+        play(tb, tones[5], 0.3, 0.55);
+      }
+    } else if (act === "rome") {
+      if (onBar) {
+        for (const m of [r, r + 7, r + 12, tones[3]]) strings(pad, tb, len, midi(m), 0.026, 0.6, 1.4);
+        [0, 1, 2, 3, 4, 3, 2, 1].forEach((ti, j) => tb + (j * beat) / 2 < next - 0.05 && play(tb + (j * beat) / 2, tones[ti], j % 2 ? 0.3 : 0.42));
+      }
+      if (since % 2 === 0) drum(perc, tb, since % 4 === 0 ? 0.55 : 0.4);
+      clock(perc, tb, 0.08, 2100);
+    } else if (act === "deed") {
+      if (onBar) {
+        for (const m of [r - 12, r, r + 7, r + 12, tones[3]]) strings(pad, tb, len, midi(m), 0.028, 0.4, 1.4);
+        [0, 2, 1, 3, 2, 4, 3, 5].forEach((ti, j) => tb + (j * beat) / 2 < next - 0.05 && play(tb + (j * beat) / 2, tones[ti], j % 2 ? 0.3 : 0.44));
+      }
+      const accent = [0.55, 0.3, 0.45, 0.35][since % 4];
+      drum(perc, tb, accent);
+      if (since % 4 === 1 || since % 4 === 3) drum(perc, tb + beat / 2, 0.25);
+    } else if (act === "proof") {
+      if (since === 0) {
+        for (const m of [r - 12, r, r + 7, r + 12, tones[3]]) strings(pad, tb, next - tb, midi(m), 0.03, 0.05, 1.6);
+        tones.forEach((m, i) => play(tb + i * 0.04, m, 0.42 - i * 0.04, 0.5, 3.5));
+      }
+    } else if (act === "threat") {
+      if (onBar) for (const m of [r - 12, r, r + 7]) strings(pad, tb, len, midi(m), 0.03, 0.8, 1.2);
+      if (onBar) heart(tb, 0.6);
+      clock(perc, tb, 0.08, 2600);
+      if (since === 0) play(tb, r - 12, 0.5, 0.2, 4);
+    } else if (act === "attack") {
+      if (onBar) {
+        for (const m of [r - 12, r, r + 7, r + 12, tones[3]]) strings(pad, tb, len, midi(m), 0.032, 0.3, 1.4);
+        [0, 2, 1, 3, 0, 2, 1, 4].forEach((ti, j) => tb + (j * beat) / 2 < next - 0.05 && play(tb + (j * beat) / 2, tones[ti] - (ti < 2 ? 0 : 12), j % 2 ? 0.28 : 0.4, 0.35));
+      }
+      [0.6, 0.3].forEach((g, j) => drum(perc, tb + (j * beat) / 2, g * (since % 4 === 0 ? 1 : 0.8)));
+    } else if (act === "close") {
+      if (onBar) {
+        for (const m of [r - 12, r, r + 7, r + 12, tones[3]]) strings(pad, tb, len, midi(m), 0.034, 0.8, 1.8);
+        play(tb, tones[0], 0.5, 0.35, 4);
+        play(tb + 2 * beat, tones[2], 0.38, 0.4, 3);
+      }
+      if (since < 4 && since % 2 === 0) drum(perc, tb, 0.45);
+    }
+  }
+  // Risers into the attacks and into the close; the one into "Refused" is cut off by the hit.
+  for (const act of ["attack", "close"] as Act[]) {
+    const a = acts.find(([, x]) => x === act);
+    if (a) riser(a[0], 2 * beat, act === "close" ? 0.5 : 0.35);
+  }
+  // The ending: a rolled D major on the bell, held.
+  {
+    const [r] = D;
+    for (const m of [r - 12, r, r + 7, r + 12, r + 16]) strings(pad, bell, LENGTH - bell, midi(m), 0.03, 1.6, 2.2);
+    [r, r + 7, r + 12, r + 16, r + 19, r + 24].forEach((m, i) => play(bell + i * 0.07, m, 0.5 - i * 0.04, 0.45, 5));
+  }
+  biquad(lyre, "peak", 240, 1.1, 3);
+  biquad(lyre, "peak", 2600, 0.9, -4);
+  biquad(pad, "lowpass", 1600, 0.6);
+  biquad(pad, "lowpass", 2600, 0.6);
+  const mix = buf(LENGTH);
+  for (let i = 0; i < mix.length; i++) mix[i] = lyre[i] * 0.85 + pad[i] + perc[i] * 0.6;
+  highpass(mix, 36);
+  for (let i = 0; i < mix.length; i++) mix[i] *= Math.min(1, i / (0.05 * SR), (mix.length - i) / (2 * SR));
+  wav("trailer-bed", hall(mix, 0.28, 2.4), 0.75);
+  console.log(`trailer score: ${LENGTH.toFixed(1)}s, ${acts.map(([s, a]) => `${a} ${s.toFixed(2)}`).join(", ")}, bell ${bell.toFixed(2)}s`);
 }

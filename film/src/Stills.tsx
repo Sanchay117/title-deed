@@ -4,7 +4,7 @@ import { fonts, ink } from "./theme.ts";
 import { Cam, Mark, Paper, Seal, Stamp } from "./ui/parts.tsx";
 
 /** The video's thumbnail: the promise in six words, the plot itself, and the seal. */
-export function Thumbnail() {
+export function Thumbnail({ tag }: { tag?: string }) {
   return (
     <AbsoluteFill>
       <Paper age={0.55}>
@@ -32,6 +32,14 @@ export function Thumbnail() {
         <div style={{ marginTop: 44, fontFamily: fonts.text, fontWeight: 600, fontSize: 40, color: ink.dimOnPatra, width: 1000, lineHeight: 1.25 }}>Money, title and receipt in one transaction, sealed with a post-quantum signature.</div>
         <div style={{ marginTop: 34, fontFamily: fonts.mono, fontSize: 26, letterSpacing: 3, color: ink.tamraDeep, textTransform: "uppercase" }}>QoreChain · Cross-VM · live on testnet</div>
       </div>
+      {tag && (
+        <div style={{ position: "absolute", right: 90, top: 96, display: "flex", alignItems: "center", gap: 16, padding: "14px 28px 12px 24px", borderRadius: 999, background: ink.kansa, color: ink.onKansa, fontFamily: fonts.mono, fontWeight: 500, fontSize: 30, letterSpacing: 5, textTransform: "uppercase" }}>
+          <svg width="22" height="24" viewBox="0 0 22 24" aria-hidden>
+            <path d="M2 2 L20 12 L2 22 Z" fill={ink.gold} />
+          </svg>
+          {tag}
+        </div>
+      )}
     </AbsoluteFill>
   );
 }

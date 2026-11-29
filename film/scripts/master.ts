@@ -10,8 +10,10 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const OUT = join(dirname(fileURLToPath(import.meta.url)), "..", "out");
-const RAW = join(OUT, "title-deed-raw.mp4");
-const MASTER = join(OUT, "title-deed.mp4");
+// `node scripts/master.ts trailer` masters the trailer instead.
+const name = process.argv[2] === "trailer" ? "title-deed-trailer" : "title-deed";
+const RAW = join(OUT, `${name}-raw.mp4`);
+const MASTER = join(OUT, `${name}.mp4`);
 
 const LOUDNESS = -15;
 const TRUE_PEAK = -1.5;

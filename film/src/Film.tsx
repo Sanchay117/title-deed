@@ -23,7 +23,7 @@ export interface FilmProps extends Record<string, unknown> {
   plan?: Plan;
 }
 
-const SCENES: Record<string, ComponentType<SceneProps>> = {
+export const SCENES: Record<string, ComponentType<SceneProps>> = {
   open: Open,
   hook: Hook,
   site: Site,

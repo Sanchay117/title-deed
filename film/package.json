@@ -12,7 +12,10 @@
     "voice": "node --env-file=${DEEPGRAM_ENV:-.env} scripts/voice.ts",
     "render": "nice -n 10 remotion render TitleDeed out/title-deed-raw.mp4 --crf=18 --concurrency=4",
     "master": "node scripts/master.ts",
+    "render:trailer": "nice -n 10 remotion render Trailer out/title-deed-trailer-raw.mp4 --crf=18 --concurrency=4",
+    "master:trailer": "node scripts/master.ts trailer",
     "thumbnails": "nice -n 10 remotion still Thumbnail out/title-deed-thumbnail-1920.png && nice -n 10 remotion still Thumbnail out/title-deed-thumbnail-1280.png --scale=0.6667",
+    "thumbnails:trailer": "nice -n 10 remotion still TrailerThumbnail out/title-deed-trailer-thumbnail-1920.png && nice -n 10 remotion still TrailerThumbnail out/title-deed-trailer-thumbnail-1280.png --scale=0.6667",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

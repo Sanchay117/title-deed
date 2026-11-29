@@ -19,10 +19,15 @@ async function load<T>(path: string): Promise<T | undefined> {
 
 const bare = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, "");
 
-export async function makePlan(): Promise<Plan> {
+/** The narration's takes, as voiced. */
+export async function loadLines(): Promise<Record<string, Take>> {
   const manifest = await load<{ voice: string; lines: Record<string, Take> }>("vo/manifest.json");
   if (!manifest) throw new Error("Run npm run voice first.");
-  return layout(manifest.lines);
+  return manifest.lines;
+}
+
+export async function makePlan(): Promise<Plan> {
+  return layout(await loadLines());
 }
 
 /** Frame, relative to the scene, at which the voice starts the `nth` word beginning with `word`. */
