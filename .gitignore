@@ -7,6 +7,9 @@ contracts/cache/
 contracts/broadcast/
 contracts/lib/
 web/dist/
+# the film's generated files: rebuild with npm run assets, screens, sfx, voice (see film/README.md)
+film/out/
+film/public/
 .vercel/
 .DS_Store
 *.local.json
