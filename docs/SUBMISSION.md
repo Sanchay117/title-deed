@@ -1,6 +1,6 @@
 # Submission: Title Deed
 
-Answers for the build.qorechain.io project form, in the order judges read them. Fill `https://title-deed.vercel.app/` and `[video]` before pasting, and check each field against the form's limits.
+Answers for the build.qorechain.io project form, in the order judges read them. Check each field against the form's limits.
 
 ## Project name
 
@@ -28,7 +28,7 @@ A stolen classical key sells nothing: every change of title needs the owner's ML
 
 Proof, on the diana testnet on 29 Nov: buyer A bought plot 1, and the title and Native receipt #76 changed in the same block. Buyer B paid with a second offer for the same plot and was refused; B's money never left. Two rollback drills undid both lanes. An attacker holding buyer A's classical key tried 7 ways and was refused 7 times. On the site you can try it yourself: forge the owner's signature with a fresh post-quantum key and watch the live contract refuse it.
 
-Try it, no wallet: https://title-deed.vercel.app/ · Video: [video] · Code: https://github.com/Sanchay117/title-deed
+Try it, no wallet: https://title-deed.vercel.app/ · Video: https://youtu.be/x6gMcF6n_iA · Code: https://github.com/Sanchay117/title-deed
 
 ## What to try
 
@@ -52,7 +52,7 @@ The site reads everything live from the public RPC and REST endpoints, with no s
 ## Links
 
 - Live demo: https://title-deed.vercel.app/
-- Video: [video]
+- Video: https://youtu.be/x6gMcF6n_iA
 - GitHub: https://github.com/Sanchay117/title-deed
 
 ## Testnet addresses
