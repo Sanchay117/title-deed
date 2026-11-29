@@ -82,13 +82,14 @@ Same five for every category; what changes is what the jury checks under each (t
 - Team and skills: solo; final-year CSAM at IIIT-Delhi (student).
 - Already built: nothing for this event.
 
-## Chosen idea
-- **Who:**
-- **What they lose (number + source):**
-- **The demo moment:**
-- **What's real (data, users, or bugs we didn't plant):**
-- **Why it needs the sponsor's tech:**
-- **Picked by the user on:**
+## Chosen idea: Title Deed (Cross-VM)
+- **Who:** a family in Lucknow buying a plot; the seller takes their money and sells the same plot again.
+- **What they lose (number + source):** 66% of civil cases in Indian district courts are about land or property (DAKSH Access to Justice survey, 9,000 litigants, 2016). Quantum risk: 28 to 49% chance of a signature-breaking quantum computer within 10 years (Global Risk Institute, Quantum Threat Timeline 2025).
+- **The demo moment:** the seller signs two offers; buyer A pays and gets the plot (title on EVM + receipt on Native, one tx); buyer B pays and is refused, money never leaves; an attacker with A's classical key is refused 7 ways.
+- **What's real:** every tx on diana; the plot and deed are labelled samples.
+- **Why it needs the sponsor's tech:** cross-VM bridge to qday-receipts (atomic title + receipt), pqcVerify and pqcKeyStatus (signatures checked in the contract), scoped EVM windows (buyer's money can only reach TitleDeed), hybrid txs (classical key alone moves nothing), QoreX message-signing format.
+- **Design thread:** Chola copper-plate land grants, plates bound on one ring under one seal (Leiden plates, returned to India 2026).
+- **Picked by the user on:** 29 Nov 2026
 
 ## Timeline (local time, IST; 86.5 h from Sun 29 Nov 15:00)
 | By | Milestone | Done |
