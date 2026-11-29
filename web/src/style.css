@@ -211,16 +211,10 @@ h3 { font-size: 24px; line-height: 1.15; }
 .section-head { margin-bottom: 36px; }
 .ring-sec h2 { max-width: 28ch; }
 .ring-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
-.leiden { margin: 0; }
-.leiden img {
-  width: 100%;
-  height: auto;
-  display: block;
-  mix-blend-mode: multiply;
-  filter: sepia(.2);
-  -webkit-mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 62%, transparent 100%);
-  mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 62%, transparent 100%);
-}
+.rome { margin: 0; }
+.rome svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 14px 18px rgba(60, 30, 10, .16)); }
+.rome-label { font: 500 13px var(--mono); letter-spacing: .1em; fill: var(--kansa-2); }
+.wax-n { font: 400 15px var(--display); fill: #e2c08a; }
 figcaption { font: 400 13px/1.55 var(--mono); color: var(--dust); margin-top: 12px; max-width: 52ch; }
 figcaption strong { color: var(--kansa); font-weight: 500; }
 .ring-text { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; margin-top: 36px; border-top: 1px solid var(--patra-3); padding-top: 24px; }

@@ -9,7 +9,7 @@ import { SurveyMap } from "./Open.tsx";
 /** One of the two real offers the seller signed on 29 Nov (web/public/offer-a.txt and buyer B's). */
 export function OfferSlip({ buyer, address, style }: { buyer: string; address: string; style?: CSSProperties }) {
   const rows: [string, string][] = [
-    ["plot", "1 · Khasra 112/4 (sample)"],
+    ["plot", "1 (sample)"],
     ["sale", "1"],
     ["seller", "0x57f0…4d64"],
     ["buyer", address],

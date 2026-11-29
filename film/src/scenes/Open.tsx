@@ -53,7 +53,7 @@ export function SurveyMap({ plot = 1, drawn = 1, fill = 1, label = 1, ink: line 
   );
 }
 
-/** "I'm a plot of land in Lucknow. I was here before the people who own me, and I'll be here long
+/** "I'm a plot of land. I was here before the people who own me, and I'll be here long
  *  after them." The plot's boundary is drawn by hand, the sheet around it, then days pass over it. */
 export function Open({ shot }: SceneProps) {
   const frame = useCurrentFrame();
@@ -83,10 +83,10 @@ export function Open({ shot }: SceneProps) {
         <AbsoluteFill style={{ background: `linear-gradient(105deg, transparent ${sweep - 25}%, rgba(255,236,200,.42) ${sweep}%, transparent ${sweep + 25}%)`, mixBlendMode: "soft-light", opacity: lightOn }} />
         <AbsoluteFill style={{ background: `linear-gradient(105deg, rgba(26,18,11,.14) ${sweep - 60}%, transparent ${sweep - 25}%, transparent ${sweep + 25}%, rgba(26,18,11,.14) ${sweep + 60}%)`, opacity: lightOn }} />
       </Paper>
-      <div style={{ position: "absolute", left: 96, top: 80, opacity: ramp(frame, cue(shot, "Lucknow") - 4, 18), transform: `translateY(${(1 - ramp(frame, cue(shot, "Lucknow") - 4, 18)) * 14}px)` }}>
+      <div style={{ position: "absolute", left: 96, top: 80, opacity: ramp(frame, cue(shot, "land") - 4, 18), transform: `translateY(${(1 - ramp(frame, cue(shot, "land") - 4, 18)) * 14}px)` }}>
         <div style={{ fontFamily: fonts.mono, fontWeight: 500, fontSize: 19, letterSpacing: 3.2, textTransform: "uppercase", color: ink.tamraDeep }}>Sample plot · QoreChain testnet</div>
-        <div style={{ marginTop: 10, fontFamily: fonts.display, fontSize: 58, lineHeight: 1.05, color: ink.kansa }}>Khasra 112/4</div>
-        <div style={{ marginTop: 4, fontFamily: fonts.text, fontWeight: 500, fontSize: 30, color: ink.dimOnPatra }}>Gomti Nagar, Lucknow</div>
+        <div style={{ marginTop: 10, fontFamily: fonts.display, fontSize: 58, lineHeight: 1.05, color: ink.kansa }}>Plot 1</div>
+        <div style={{ marginTop: 4, fontFamily: fonts.text, fontWeight: 500, fontSize: 30, color: ink.dimOnPatra }}>survey no. 112/4</div>
       </div>
       <Sfx at={4} src="pen" volume={0.5} />
       <Sfx at={26} src="pen" volume={0.35} />

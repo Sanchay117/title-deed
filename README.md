@@ -104,7 +104,7 @@ pnpm tsx scripts/try-live.ts   # the site's two live attempts, from Node; sends 
 - QoreChain kits: `@qorechain/sdk`, `@qorechain/evm`, `@qorechain/qoresign`, `@qorechain/pqc` (Apache-2.0).
 - The `qday-receipts` Native contract and the window, vault and cross-VM patterns from [qorechain/build-before-qday](https://github.com/qorechain/build-before-qday) workshops 2 and 3 (Apache-2.0).
 - `viem`, `cosmjs`, Foundry and `forge-std`, Vite. Fonts: Rozha One and Hind (Indian Type Foundry), IBM Plex Mono (SIL OFL).
-- Photo of the Chola plates (Or. 1687): Leiden University Libraries, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Charter_issued_by_king_R%C4%81jendra_Chola_I_Or._1687.pdf), CC BY 4.0.
+- Rome's sale by bronze and scales: Gaius, Institutes 1.119 ([Latin](https://thelatinlibrary.com/gaius1.html), [English summary](https://en.wikipedia.org/wiki/Mancipatio)). Deeds bound with a cord and sealed against forgers: [Suetonius, Nero 17](https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Suetonius/12Caesars/Nero*.html#17).
 - Engraved scenes (helmet, broken bridge, aqueduct, bronze horse): re-toned from a wallpaper set shared on X; creator not yet identified.
 - Built with an AI coding agent: see [AI_USAGE.md](AI_USAGE.md).
 

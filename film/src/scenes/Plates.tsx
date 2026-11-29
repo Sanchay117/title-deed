@@ -1,100 +1,279 @@
-import { AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame } from "remotion";
-import { cue, type SceneProps } from "../plan.ts";
+import { AbsoluteFill, interpolate, random, useCurrentFrame } from "remotion";
+import { cue, cueEnd, type SceneProps } from "../plan.ts";
 import { fonts, ink } from "../theme.ts";
-import { clamp, easeInOut, easeOut, Label, ramp, rise, Sfx, Slam } from "../ui/kit.tsx";
-import { Paper, Stamp } from "../ui/parts.tsx";
+import { clamp, easeIn, easeInOut, easeOut, Label, ramp, rise, Sfx, Shake } from "../ui/kit.tsx";
+import { Paper } from "../ui/parts.tsx";
 
-// The photo is 1280 x 933, shown 1100 wide from (120, 130).
-const S = 1100 / 1280;
-const at = (x: number, y: number) => ({ x: 120 + x * S, y: 130 + y * S });
+const NUMERALS = ["I", "II", "III", "IV", "V"];
 
-function Photo({ style }: { style?: React.CSSProperties }) {
-  return <Img src={staticFile("img/leiden-cutout.webp")} style={{ position: "absolute", left: 120, top: 130, width: 1100, height: 933 * S, filter: "drop-shadow(0 26px 30px rgba(43,30,23,.28))", ...style }} />;
-}
-
-function Callout({ text, sub, to, y, from }: { text: string; sub?: string; to: { x: number; y: number }; y: number; from: number }) {
-  const frame = useCurrentFrame();
-  const p = interpolate(frame, [from, from + 14], [0, 1], { ...clamp, easing: easeOut });
-  const x0 = 1330;
-  const len = Math.hypot(x0 - 20 - to.x, y - to.y);
+/** A witness's wax seal: a pressed red blob with a Roman numeral. */
+export function WaxSeal({ n, size = 90, seed }: { n: string; size?: number; seed: string }) {
+  const pts = Array.from({ length: 22 }, (_, i) => {
+    const a = (i / 22) * Math.PI * 2;
+    const k = 46 * (0.9 + 0.1 * random(`${seed}${i}`));
+    return `${50 + k * Math.cos(a)},${50 + k * Math.sin(a)}`;
+  });
   return (
-    <>
-      <svg style={{ position: "absolute", inset: 0, width: 1920, height: 1080, overflow: "visible" }}>
-        <line x1={x0 - 20} y1={y} x2={x0 - 20 - (x0 - 20 - to.x) * p} y2={y + (to.y - y) * p} stroke={ink.tamraDeep} strokeWidth={3} strokeDasharray={len} />
-        <circle cx={to.x} cy={to.y} r={12 * p} fill="none" stroke={ink.tamraDeep} strokeWidth={3} opacity={p} />
-        <circle cx={to.x} cy={to.y} r={4 * p} fill={ink.tamraDeep} />
-      </svg>
-      <div style={{ position: "absolute", left: x0, top: y - 36, opacity: p, transform: `translateX(${(1 - p) * 20}px)` }}>
-        <div style={{ fontFamily: fonts.display, fontSize: 52, color: ink.kansa, lineHeight: 1.05 }}>{text}</div>
-        {sub && <div style={{ fontFamily: fonts.text, fontSize: 26, color: ink.dimOnPatra }}>{sub}</div>}
-      </div>
-    </>
+    <svg viewBox="0 0 100 100" width={size} height={size} style={{ overflow: "visible", display: "block" }}>
+      <defs>
+        <radialGradient id={`wax-${seed}`} cx="36%" cy="30%" r="78%">
+          <stop offset="0" stopColor="#b8443a" />
+          <stop offset=".6" stopColor="#7e1d22" />
+          <stop offset="1" stopColor={ink.lacInk} />
+        </radialGradient>
+      </defs>
+      <polygon points={pts.join(" ")} fill={`url(#wax-${seed})`} style={{ filter: "drop-shadow(0 6px 10px rgba(43,30,23,.4))" }} />
+      <circle cx={50} cy={50} r={33} fill="none" stroke="rgba(0,0,0,.3)" strokeWidth={3} />
+      <circle cx={50} cy={50} r={31.5} fill="none" stroke="rgba(255,190,160,.2)" strokeWidth={1.2} />
+      <text x={50} y={61} textAnchor="middle" fontFamily={fonts.display} fontSize={n.length > 2 ? 26 : 32} fill={ink.gold}>
+        {n}
+      </text>
+    </svg>
   );
 }
 
-/** "A thousand years ago, the Cholas wrote land grants on copper plates, strung them on one bronze
- *  ring, and closed it with the king's seal. No plate could be swapped without breaking the seal.
- *  Forgers copied the plates anyway." The real Leiden plates, then a copy that should not exist. */
+// The balance: hung from a ring the scale-holder holds, two pans on chains.
+const P = { x: 960, y: 384 };
+const L = 330;
+const CHAIN = 212;
+const BOWL = 118;
+
+/** The beam's angle in degrees (negative: the buyer's side down). */
+function beam(frame: number, struck: number, landed: number) {
+  if (frame < struck) return 1.4 * Math.sin(frame / 6) * Math.exp(-frame / 16);
+  if (frame < landed) {
+    const t = frame - struck;
+    return -6 * (1 - Math.exp(-t / 5) * Math.cos(t * 0.42));
+  }
+  const at = landed - struck;
+  const from = -6 * (1 - Math.exp(-at / 5) * Math.cos(at * 0.42));
+  const t = frame - landed;
+  return from * Math.exp(-t / 7) * Math.cos(t * 0.4);
+}
+
+function ends(deg: number) {
+  const a = (deg * Math.PI) / 180;
+  const dx = L * Math.cos(a);
+  const dy = L * Math.sin(a);
+  return { left: { x: P.x - dx, y: P.y - dy }, right: { x: P.x + dx, y: P.y + dy } };
+}
+
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+/** A point on an arc from a to b, lifted by `lift` at the middle. */
+const arc = (a: { x: number; y: number }, b: { x: number; y: number }, t: number, lift: number) => ({ x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t) - lift * Math.sin(Math.PI * t) });
+
+function Pan({ x, y, show }: { x: number; y: number; show: number }) {
+  const top = y - CHAIN;
+  return (
+    <g opacity={show}>
+      {[-BOWL + 12, 0, BOWL - 12].map((dx) => (
+        <line key={dx} x1={x} y1={top} x2={x + dx} y2={y} stroke="#5e3b22" strokeWidth={dx ? 3 : 2} strokeDasharray="7 4" />
+      ))}
+      <path d={`M${x - BOWL} ${y} Q ${x} ${y + 84} ${x + BOWL} ${y} Z`} fill="url(#bronze)" stroke="#4a3628" strokeWidth={2} />
+      <path d={`M${x - BOWL} ${y} L${x + BOWL} ${y}`} stroke="#e2c08a" strokeWidth={4} strokeLinecap="round" opacity={0.75} />
+    </g>
+  );
+}
+
+/** "Two thousand years ago, Rome sold land by bronze and scales. Before five witnesses, the buyer
+ *  struck the scales with bronze, and handed it to the seller. Land and price changed hands in one
+ *  act. And against forgers, the deed was bound with a cord, and sealed." Gaius, Institutes 1.119;
+ *  Suetonius, Nero 17. */
 export function Plates({ shot }: SceneProps) {
   const frame = useCurrentFrame();
-  const copper = cue(shot, "copper");
-  const ring = cue(shot, "ring");
-  const seal = cue(shot, "seal");
-  const swapped = cue(shot, "swapped");
-  const breaking = cue(shot, "breaking");
-  const forgers = cue(shot, "Forgers");
-  const copied = cue(shot, "copied");
-  const split = interpolate(frame, [forgers - 6, forgers + 18], [0, 1], { ...clamp, easing: easeInOut });
-  const calloutsOut = 1 - split;
-  const push = interpolate(frame, [0, forgers], [1, 1.05], clamp);
-  const ringTrace = interpolate(frame, [swapped - 2, swapped + 16], [0, 1], { ...clamp, easing: easeOut });
-  const sealTrace = interpolate(frame, [breaking, breaking + 14], [0, 1], { ...clamp, easing: easeOut });
-  const lockOut = interpolate(frame, [forgers - 8, forgers], [1, 0], clamp);
-  const ringC = at(700, 520);
-  const sealC = at(705, 760);
+  const five = cue(shot, "five");
+  const buyer = cue(shot, "buyer");
+  const struck = cue(shot, "struck") + 4;
+  const handed = cue(shot, "handed");
+  const seller = cue(shot, "seller");
+  const one = cue(shot, "one");
+  const forgers = cue(shot, "forgers");
+  const bound = cue(shot, "bound");
+  // the seals land just after the word, so their thump doesn't swallow it
+  const sealed = cueEnd(shot, "sealed") + 3;
+  const landed = handed + 18;
+
+  const deg = beam(frame, struck, landed);
+  const { left, right } = ends(deg);
+  const lp = { x: left.x, y: left.y + CHAIN };
+  const rp = { x: right.x, y: right.y + CHAIN };
+  const draw = interpolate(frame, [2, 26], [0, 1], { ...clamp, easing: easeOut });
+  const pans = interpolate(frame, [12, 30], [0, 1], { ...clamp, easing: easeOut });
+
+  // the bronze: held up by the buyer, struck down on the scale, handed to the seller
+  const held = { x: lp.x - 10, y: lp.y - 190 + 6 * Math.sin(frame / 7) };
+  const onLeft = { x: lp.x - 8, y: lp.y - 20 };
+  const onRight = { x: rp.x + 6, y: rp.y - 20 };
+  const fall = interpolate(frame, [struck - 6, struck], [0, 1], { ...clamp, easing: easeIn });
+  const swap = interpolate(frame, [handed, landed], [0, 1], { ...clamp, easing: easeInOut });
+  const bronze = frame < struck ? { x: lerp(held.x, onLeft.x, fall), y: lerp(held.y, onLeft.y, fall) } : arc(onLeft, onRight, swap, 230);
+  const bronzeShow = ramp(frame, buyer - 6, 10);
+  // the land: on the seller's pan, handed to the buyer in the same act
+  const landRight = { x: rp.x, y: rp.y - 52 };
+  const landLeft = { x: lp.x, y: lp.y - 52 };
+  const land = arc(landRight, landLeft, swap, 110);
+  const landShow = ramp(frame, 30, 14);
+  const tags = 1 - ramp(frame, handed - 4, 8);
+
+  const box = ramp(frame, one - 2, 16);
+  const away = interpolate(frame, [forgers - 4, forgers + 14], [0, 1], { ...clamp, easing: easeInOut });
+  const tablet = interpolate(frame, [forgers - 2, forgers + 16], [0, 1], { ...clamp, easing: easeOut });
+  const cord = interpolate(frame, [bound - 2, bound + 12], [0, 1], { ...clamp, easing: easeInOut });
+  const hit = interpolate(frame, [struck, struck + 14], [0, 1], clamp);
+
   return (
     <AbsoluteFill>
       <Paper age={0.3} />
-      {/* the real charter: drifts in, then steps aside for the copy */}
-      <div style={{ position: "absolute", inset: 0, transformOrigin: "40% 55%", transform: `translate(${-150 * split}px, ${70 * split}px) scale(${push * (1 - 0.3 * split)})`, ...rise(frame, 0, 22, 40) }}>
-        <Photo />
-        <svg style={{ position: "absolute", inset: 0, width: 1920, height: 1080, overflow: "visible", opacity: lockOut }}>
-          <ellipse cx={ringC.x} cy={ringC.y} rx={350} ry={150} fill="none" stroke={ink.gold} strokeWidth={6} pathLength={1} strokeDasharray="1" strokeDashoffset={1 - ringTrace} style={{ filter: `drop-shadow(0 0 10px ${ink.gold})` }} />
-          <circle cx={sealC.x} cy={sealC.y} r={140} fill="none" stroke={ink.lac} strokeWidth={6} pathLength={1} strokeDasharray="1" strokeDashoffset={1 - sealTrace} />
-        </svg>
-        {split > 0 && <Label color={ink.tamraDeep} size={18} style={{ position: "absolute", left: 140, top: 950, opacity: split }}>The real one · Or. 1687</Label>}
-      </div>
-      <div style={{ opacity: calloutsOut }}>
-        <div style={{ position: "absolute", left: 1330, top: 84, ...rise(frame, 4) }}>
-          <Label color={ink.tamraDeep} size={18}>About 1,000 years ago</Label>
-          <div style={{ marginTop: 8, fontFamily: fonts.display, fontSize: 40, color: ink.kansa, lineHeight: 1.1, width: 520 }}>A Chola land grant</div>
-          <div style={{ marginTop: 6, fontFamily: fonts.text, fontSize: 20, color: ink.dimOnPatra, width: 520 }}>Leiden University Libraries, Or. 1687 · CC BY 4.0</div>
+      {/* the act: bronze and scales */}
+      <div style={{ position: "absolute", inset: 0, opacity: 1 - away, transform: `translateX(${-220 * away}px)` }}>
+        <Shake hits={[struck]} power={5}>
+          <svg style={{ position: "absolute", inset: 0, width: 1920, height: 1080, overflow: "visible" }}>
+            <defs>
+              <linearGradient id="bronze" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#c99a62" />
+                <stop offset=".5" stopColor="#8a5a35" />
+                <stop offset="1" stopColor="#4a3628" />
+              </linearGradient>
+              <radialGradient id="lump" cx="35%" cy="30%" r="80%">
+                <stop offset="0" stopColor="#e0b27a" />
+                <stop offset=".55" stopColor="#a8723f" />
+                <stop offset="1" stopColor="#5e3b22" />
+              </radialGradient>
+              <pattern id="hatch-pan" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <line x1="0" y1="0" x2="0" y2="12" stroke={ink.tamra} strokeWidth="3" opacity=".55" />
+              </pattern>
+            </defs>
+            {/* ring and rod: the scale-holder's grip */}
+            <g opacity={draw}>
+              <circle cx={P.x} cy={P.y - 150} r={26} fill="none" stroke="url(#bronze)" strokeWidth={9} />
+              <line x1={P.x} y1={P.y - 124} x2={P.x} y2={P.y} stroke="#6e4527" strokeWidth={10} strokeLinecap="round" />
+            </g>
+            <Pan x={lp.x} y={lp.y} show={pans} />
+            <Pan x={rp.x} y={rp.y} show={pans} />
+            {/* the beam, its pointer and its pivot */}
+            <g opacity={draw}>
+              <line x1={lerp(P.x, left.x, draw)} y1={lerp(P.y, left.y, draw)} x2={lerp(P.x, right.x, draw)} y2={lerp(P.y, right.y, draw)} stroke="#7d4f2c" strokeWidth={16} strokeLinecap="round" />
+              <line x1={lerp(P.x, left.x, draw)} y1={lerp(P.y, left.y, draw) - 4} x2={lerp(P.x, right.x, draw)} y2={lerp(P.y, right.y, draw) - 4} stroke="#c99a62" strokeWidth={4} strokeLinecap="round" opacity={0.8} />
+              <line x1={P.x} y1={P.y} x2={P.x + 70 * Math.sin((deg * Math.PI) / 180)} y2={P.y - 70 * Math.cos((deg * Math.PI) / 180)} stroke="#4a3628" strokeWidth={6} strokeLinecap="round" />
+              <circle cx={left.x} cy={left.y} r={11 * draw} fill="#6e4527" />
+              <circle cx={right.x} cy={right.y} r={11 * draw} fill="#6e4527" />
+              <circle cx={P.x} cy={P.y} r={17} fill="#4a3628" stroke="#c99a62" strokeWidth={4} />
+            </g>
+            {/* the land: a plot on the seller's pan */}
+            <g opacity={landShow} transform={`translate(${land.x} ${land.y})`}>
+              <rect x={-46} y={-46} width={92} height={92} fill={ink.patra} />
+              <rect x={-46} y={-46} width={92} height={92} fill="url(#hatch-pan)" stroke={ink.tamra} strokeWidth={4} />
+              {[
+                [-46, -46],
+                [46, -46],
+                [-46, 46],
+                [46, 46],
+              ].map(([x, y]) => (
+                <circle key={`${x}${y}`} cx={x} cy={y} r={6} fill={ink.patra} stroke={ink.tamra} strokeWidth={3} />
+              ))}
+            </g>
+            {/* the bronze */}
+            <g opacity={bronzeShow} transform={`translate(${bronze.x} ${bronze.y}) rotate(${-8 + 30 * swap})`}>
+              <polygon points="-40,-6 -24,-26 8,-28 34,-16 42,6 22,20 -14,22 -36,12" fill="url(#lump)" stroke="#4a3628" strokeWidth={2.5} />
+              <path d="M-22 -14 L4 -18" stroke="rgba(255,236,200,.55)" strokeWidth={3} strokeLinecap="round" />
+            </g>
+            {/* the strike rings out */}
+            {hit > 0 && hit < 1 && <circle cx={onLeft.x} cy={onLeft.y + 18} r={40 + 160 * hit} fill="none" stroke={ink.gold} strokeWidth={5 * (1 - hit)} opacity={1 - hit} />}
+            {/* who is who */}
+            <g fontFamily={fonts.text} fontWeight={600} fontSize={32} textAnchor="middle" fill={ink.kansa}>
+              <text x={lp.x} y={lp.y + 104} opacity={ramp(frame, buyer - 2, 12)}>buyer</text>
+              <text x={rp.x} y={rp.y + 104} opacity={ramp(frame, seller - 6, 12)}>seller</text>
+            </g>
+            <g fontFamily={fonts.mono} fontSize={20} letterSpacing={2} fill={ink.tamraDeep}>
+              <text x={rp.x + BOWL + 22} y={landRight.y + 8} opacity={landShow * tags}>THE LAND</text>
+              <text x={held.x - 56} y={held.y + 8} textAnchor="end" opacity={bronzeShow * tags * (1 - fall)}>BRONZE</text>
+            </g>
+          </svg>
+        </Shake>
+        {/* one act: both moves inside one frame */}
+        <div style={{ position: "absolute", left: 480, top: 330, width: 960, height: 470, borderRadius: 28, border: `3px solid ${ink.tamraDeep}`, opacity: box, transform: `scale(${1.03 - 0.03 * box})` }} />
+        <div style={{ position: "absolute", left: 480, width: 960, top: 776, display: "flex", justifyContent: "center", opacity: box }}>
+          <span style={{ padding: "0 22px", background: ink.patra, fontFamily: fonts.display, fontSize: 42, color: ink.tamraDeep, lineHeight: 1.1 }}>one act</span>
         </div>
-        <Callout text="21 copper plates" to={at(430, 260)} y={330} from={copper} />
-        <Callout text="one bronze ring" to={at(1060, 470)} y={530} from={ring} />
-        <Callout text="the king's seal" sub="Rajendra Chola I" to={at(705, 760)} y={740} from={seal} />
       </div>
-      {/* the forgery: the same plates, a shade wrong */}
-      {split > 0 && (
-        <div style={{ position: "absolute", inset: 0, transformOrigin: "40% 55%", transform: `translate(${830 - 140 * (1 - split)}px, 70px) scale(0.7)`, opacity: split }}>
-          <Photo style={{ filter: "sepia(.5) hue-rotate(-14deg) saturate(.7) contrast(.85) brightness(1.08) drop-shadow(0 26px 30px rgba(43,30,23,.28))", transform: "rotate(2deg)" }} />
-          <div style={{ position: "absolute", left: 420, top: 420 }}>
-            <Slam at={copied} rotate={-10} from={1.8}>
-              <Stamp word="Spurious" size={120} style={{ background: "rgba(242,233,218,.5)" }} />
-            </Slam>
+
+      {/* the deed on a wax tablet, bound with a cord through two holes */}
+      {tablet > 0 && (
+        <div style={{ position: "absolute", inset: 0, opacity: tablet, transform: `translateX(${340 * (1 - tablet)}px)` }}>
+          <div style={{ position: "absolute", left: 470, top: 390, width: 980, height: 430, borderRadius: 20, background: "linear-gradient(170deg, #a7744a 0%, #7d4f2c 48%, #5a3720 100%)", boxShadow: "0 30px 60px rgba(43,30,23,.35), inset 0 0 0 2px rgba(255,214,170,.2)" }}>
+            <div style={{ position: "absolute", inset: 0, borderRadius: 20, backgroundImage: "repeating-linear-gradient(178deg, rgba(0,0,0,.06) 0 2px, transparent 2px 11px)" }} />
+            {[
+              [30, 140],
+              [270, 140],
+            ].map(([top, h]) => (
+              <div key={top} style={{ position: "absolute", left: 34, right: 34, top, height: h, borderRadius: 10, background: "linear-gradient(160deg, #3a2a1e, #22170f)", boxShadow: "inset 0 4px 10px rgba(0,0,0,.6)", padding: "26px 30px", display: "flex", flexDirection: "column", gap: 18 }}>
+                {[0, 1, 2].map((k) => (
+                  <div key={k} style={{ height: 3, width: `${50 + 40 * random(`line${top}${k}`)}%`, background: "rgba(239,227,207,.2)", borderRadius: 2 }} />
+                ))}
+              </div>
+            ))}
           </div>
+          <svg style={{ position: "absolute", inset: 0, width: 1920, height: 1080, overflow: "visible" }}>
+            <rect x={504} y={578} width={912} height={64} rx={10} fill="#5a3720" stroke="rgba(0,0,0,.25)" strokeWidth={2} />
+            <circle cx={560} cy={610} r={16} fill="#1a120b" />
+            <circle cx={1360} cy={610} r={16} fill="#1a120b" />
+            {/* the cord comes up out of one hole and goes down into the other */}
+            <path d="M560 610 C 760 596, 1160 624, 1360 610" fill="none" stroke="#e3d2a8" strokeWidth={11} strokeLinecap="round" pathLength={1} strokeDasharray="1" strokeDashoffset={1 - cord} />
+            <path d="M560 610 C 760 596, 1160 624, 1360 610" fill="none" stroke="#9c8460" strokeWidth={11} strokeDasharray="3 9" opacity={0.7 * ramp(frame, bound + 10, 6)} />
+            <path d="M548 600 A16 16 0 0 0 548 620" fill="none" stroke="rgba(0,0,0,.55)" strokeWidth={4} opacity={cord} />
+            <path d="M1372 600 A16 16 0 0 1 1372 620" fill="none" stroke="rgba(0,0,0,.55)" strokeWidth={4} opacity={cord} />
+          </svg>
         </div>
       )}
-      <div style={{ position: "absolute", left: 0, right: 0, top: 56, textAlign: "center", opacity: ramp(frame, copied + 6, 16) }}>
-        <div style={{ fontFamily: fonts.display, fontSize: 60, color: ink.kansa }}>Forgers copied them anyway.</div>
-        <div style={{ marginTop: 6, fontFamily: fonts.text, fontSize: 26, color: ink.dimOnPatra }}>Historians list dozens of spurious copper-plate grants.</div>
+
+      {/* the five witnesses, who end up as the five seals on the cord */}
+      {NUMERALS.map((n, i) => {
+        const pop = interpolate(frame, [five + 4 * i, five + 4 * i + 6, five + 4 * i + 10], [0, 1.12, 1], clamp);
+        const fly = interpolate(frame, [sealed - 12 + 2 * i, sealed + 2 * i], [0, 1], { ...clamp, easing: easeIn });
+        const from = { x: 1266 + 118 * i, y: 150 };
+        const to = { x: 960 + 160 * (i - 2), y: 610 };
+        const p = arc(from, to, fly, 120);
+        const land = interpolate(frame, [sealed + 2 * i, sealed + 2 * i + 3, sealed + 2 * i + 8], [1.25, 0.94, 1], clamp);
+        const size = lerp(92, 78, fly);
+        const scale = (frame < sealed + 2 * i ? pop : land) * (fly > 0 && fly < 1 ? 1.1 : 1);
+        return (
+          <div key={n} style={{ position: "absolute", left: p.x - size / 2, top: p.y - size / 2, transform: `scale(${scale})`, zIndex: 5 }}>
+            <WaxSeal n={n} size={size} seed={`witness${i}`} />
+          </div>
+        );
+      })}
+      <Label color={ink.tamraDeep} size={19} style={{ position: "absolute", left: 1208, width: 590, top: 214, textAlign: "center", opacity: ramp(frame, five + 8, 12) * (1 - away) }}>
+        five witnesses
+      </Label>
+
+      {/* the words */}
+      <div style={{ position: "absolute", left: 96, top: 84, opacity: 1 - away }}>
+        <div style={rise(frame, 2)}>
+          <Label color={ink.tamraDeep} size={19}>Rome · about 2,000 years ago</Label>
+          <div style={{ marginTop: 8, fontFamily: fonts.display, fontSize: 64, color: ink.kansa, lineHeight: 1.05 }}>By bronze and scales.</div>
+          <div style={{ marginTop: 8, fontFamily: fonts.mono, fontSize: 20, color: ink.dimOnPatra }}>per aes et libram · Gaius, Institutes 1.119</div>
+        </div>
       </div>
-      <Sfx at={copper} src="tick" volume={0.5} />
-      <Sfx at={ring} src="tick" volume={0.5} />
-      <Sfx at={seal} src="tick" volume={0.5} />
-      <Sfx at={swapped - 2} src="lock" volume={0.55} />
-      <Sfx at={forgers - 6} src="slide" volume={0.5} />
-      <Sfx at={copied} src="stamp" volume={0.9} />
+      <div style={{ position: "absolute", left: 96, top: 84, ...rise(frame, forgers + 4) }}>
+        <Label color={ink.tamraDeep} size={19}>Against forgers</Label>
+        <div style={{ marginTop: 8, fontFamily: fonts.display, fontSize: 64, color: ink.kansa, lineHeight: 1.05 }}>Bound with a cord, and sealed.</div>
+        <div style={{ marginTop: 8, fontFamily: fonts.mono, fontSize: 20, color: ink.dimOnPatra }}>tablets bored, a cord passed through · Suetonius, Nero 17</div>
+      </div>
+
+      <Sfx at={2} src="ring" volume={0.35} />
+      {NUMERALS.map((n, i) => (
+        <Sfx key={n} at={five + 4 * i} src="tick" volume={0.45} />
+      ))}
+      <Sfx at={struck} src="clank" volume={0.85} />
+      <Sfx at={handed} src="whoosh" volume={0.35} />
+      <Sfx at={landed - 2} src="coin" volume={0.4} />
+      <Sfx at={one - 2} src="low" volume={0.4} />
+      <Sfx at={forgers - 4} src="slide" volume={0.5} />
+      <Sfx at={forgers + 6} src="wood" volume={0.6} />
+      <Sfx at={bound - 2} src="cord" volume={0.5} />
+      <Sfx at={sealed} src="seal" volume={0.8} />
+      <Sfx at={sealed + 4} src="seal" volume={0.45} />
+      <Sfx at={sealed + 8} src="seal" volume={0.3} />
     </AbsoluteFill>
   );
 }

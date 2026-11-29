@@ -1,15 +1,17 @@
 // Synthesizes the film's sound in code (no samples, no licences): public/sfx/*.wav
 //
-// The bed is a tanpura on D: Pa, Sa, Sa, low Sa, round and round, each string with the buzzing
-// bridge (jawari) that sweeps its overtones upward as it rings. The ending is one kansa (bell
-// bronze) bowl struck over a last low Sa. The rest are the film's objects: stamps, lac seals,
-// copper plates, coins, a pen on paper.
+// The score is a lyre (plucked strings, Karplus-Strong) over low bowed strings in D minor, in
+// a hall. It reads the narration's timing, so each section turns with its scene: quiet at the
+// start, arpeggios for Rome, a pulse under the real sale, a frame drum under the attacks, and a
+// D major chord on the last line, held under one bronze bell. The rest are the film's objects:
+// stamps, wax seals, wooden tablets, a cord, bronze on a scale, coins, a pen on paper.
 //
-//   node scripts/sfx.ts
+//   node scripts/sfx.ts        (after npm run voice)
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { FPS, layout } from "../src/timeline.ts";
 
 const SR = 48000;
 const out = join(dirname(fileURLToPath(import.meta.url)), "..", "public", "sfx");
@@ -329,46 +331,298 @@ function kansa(into: Float32Array, start: number, hz: number, gain: number, long
   wav("bell", room(x, 0.22, 1.2), 0.55);
 }
 
-// --- the bed: a tanpura on D ---
+// Clank: a lump of bronze struck on a bronze pan.
 {
-  const SA = midi(50); // D3
-  const strings = {
-    pa: tanpura(midi(45), 5.2, 0.9), // A2
-    sa1: tanpura(SA, 5.0, 1),
-    sa2: tanpura(SA * 1.0004, 5.0, 0.95),
-    low: tanpura(midi(38), 6.2, 0.8), // D2
-  };
-  const CYCLE = 4.6;
-  const PATTERN: [number, keyof typeof strings, number][] = [
-    [0, "pa", 0.8],
-    [1.15, "sa1", 0.7],
-    [1.75, "sa2", 0.7],
-    [2.35, "low", 1],
-  ];
-  const LENGTH = 190;
-  const x = buf(LENGTH + 7);
-  for (let c = 0; c * CYCLE < LENGTH; c++) {
-    for (const [t, s, g] of PATTERN) {
-      const start = at(c * CYCLE + t + noise() * 0.012);
-      const src = strings[s];
-      const gain = g * (0.92 + 0.08 * noise());
-      for (let i = 0; i < src.length && start + i < x.length; i++) x[start + i] += src[i] * gain;
+  const x = buf(2.2);
+  partials(x, 0, [[523, 0.45, 0.7], [1271, 0.35, 0.45], [2214, 0.25, 0.28], [3337, 0.16, 0.16], [4705, 0.08, 0.09]]);
+  partials(x, 0, [[527, 0.3, 0.7], [1279, 0.2, 0.45]]);
+  thump(x, 0, 180, 80, 0.07, 0.7);
+  burst(x, 0, 0.004, 0.5);
+  wav("clank", room(x, 0.22, 1.1), 0.7);
+}
+// Wood: a wooden tablet set down, a dry knock.
+{
+  const x = buf(0.7);
+  const knock = buf(0.7);
+  burst(knock, 0, 0.012, 1);
+  band(knock, 250, 1800);
+  partials(x, 0, [[196, 0.6, 0.05], [431, 0.4, 0.035], [913, 0.2, 0.02]], 0.001);
+  for (let i = 0; i < x.length; i++) x[i] += knock[i] * 0.8;
+  wav("wood", room(x, 0.14), 0.6);
+}
+// Cord: linen pulled through a hole, a dry rasp that rises and stops.
+{
+  const x = buf(0.8);
+  let lp = 0;
+  for (let i = 0; i < 0.62 * SR; i++) {
+    const t = i / (0.62 * SR);
+    const hz = 500 + 1300 * t;
+    const a = Math.exp((-2 * Math.PI * hz) / SR);
+    lp = (1 - a) * noise() + a * lp;
+    const grain = 0.55 + 0.45 * Math.abs(Math.sin(i / 37 + 3 * noise()));
+    x[i] = lp * grain * Math.sin(Math.PI * Math.min(1, t * 1.05)) ** 0.8;
+  }
+  clock(x, 0.6, 0.5, 900);
+  wav("cord", highpass(x, 300), 0.4);
+}
+
+// --- the score: a lyre and low strings in D minor, cut to the film's scenes ---
+
+/** An RBJ biquad, in place. */
+function biquad(x: Float32Array, type: "lowpass" | "bandpass" | "peak", hz: number, q = 0.707, db = 0) {
+  const w = (2 * Math.PI * hz) / SR;
+  const cw = Math.cos(w);
+  const al = Math.sin(w) / (2 * q);
+  const A = Math.pow(10, db / 40);
+  let b0: number, b1: number, b2: number, a0: number, a1: number, a2: number;
+  if (type === "lowpass") [b0, b1, b2, a0, a1, a2] = [(1 - cw) / 2, 1 - cw, (1 - cw) / 2, 1 + al, -2 * cw, 1 - al];
+  else if (type === "bandpass") [b0, b1, b2, a0, a1, a2] = [al, 0, -al, 1 + al, -2 * cw, 1 - al];
+  else [b0, b1, b2, a0, a1, a2] = [1 + al * A, -2 * cw, 1 - al * A, 1 + al / A, -2 * cw, 1 - al / A];
+  let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+  for (let i = 0; i < x.length; i++) {
+    const x0 = x[i];
+    const y0 = (b0 * x0 + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2) / a0;
+    x2 = x1;
+    x1 = x0;
+    y2 = y1;
+    y1 = y0;
+    x[i] = y0;
+  }
+  return x;
+}
+
+/** A hall: four damped feedback combs in parallel, then two all-passes (Schroeder). */
+function hall(x: Float32Array, mix = 0.3, seconds = 2.4) {
+  const wet = new Float32Array(x.length);
+  for (const ms of [29.7, 37.1, 41.1, 43.7]) {
+    const d = Math.round((ms / 1000) * SR);
+    const g = Math.pow(10, (-3 * ms) / 1000 / seconds);
+    const line = new Float32Array(d);
+    let k = 0;
+    let damp = 0;
+    for (let i = 0; i < x.length; i++) {
+      const out = line[k];
+      damp = 0.62 * out + 0.38 * damp;
+      line[k] = x[i] + g * damp;
+      wet[i] += out * 0.25;
+      k = (k + 1) % d;
     }
   }
-  // a soft drone of Sa and Pa underneath, so the bed never drops out
-  for (let i = 0; i < x.length; i++) {
-    const t = i / SR;
-    x[i] += 0.05 * (Math.sin(2 * Math.PI * midi(38) * t) + 0.6 * Math.sin(2 * Math.PI * midi(45) * t + 1)) * (1 + 0.1 * Math.sin(2 * Math.PI * 0.11 * t));
+  for (const [ms, g] of [[5, 0.7], [1.7, 0.7]] as const) {
+    const d = Math.round((ms / 1000) * SR);
+    const line = new Float32Array(d);
+    let k = 0;
+    for (let i = 0; i < wet.length; i++) {
+      const v = line[k];
+      const u = wet[i] + g * v;
+      line[k] = u;
+      wet[i] = v - g * u;
+      k = (k + 1) % d;
+    }
   }
-  highpass(x, 40);
-  for (let i = 0; i < x.length; i++) x[i] *= Math.min(1, i / (2 * SR), (x.length - i) / (3 * SR));
-  wav("bed", room(x, 0.25, 1.4), 0.7);
+  for (let i = 0; i < x.length; i++) x[i] = x[i] * (1 - mix) + wet[i] * mix * 1.6;
+  return x;
+}
 
-  // The ending: the bowl struck, a low Sa under it, left to ring.
+/** A lyre string, plucked: Karplus-Strong with a softened, mid-string pluck. */
+function pluck(hz: number, seconds: number, bright = 0.5, sustain = 0.997) {
+  const x = buf(seconds);
+  const S = 0.5 - 0.25 * bright;
+  const n = Math.max(2, Math.round(SR / hz - S));
+  const line = new Float32Array(n);
+  let lp = 0;
+  const soft = 0.18 + 0.6 * bright;
+  for (let i = 0; i < n; i++) {
+    lp += soft * (noise() - lp);
+    line[i] = lp;
+  }
+  const pos = Math.round(n * 0.18);
+  const raw = Float32Array.from(line);
+  let mean = 0;
+  for (let i = 0; i < n; i++) {
+    line[i] = raw[i] - 0.7 * (i >= pos ? raw[i - pos] : 0);
+    mean += line[i] / n;
+  }
+  for (let i = 0; i < n; i++) line[i] -= mean;
+  let k = 0;
+  for (let i = 0; i < x.length; i++) {
+    const v = line[k];
+    const next = line[(k + 1) % n];
+    line[k] = sustain * ((1 - S) * v + S * next);
+    x[i] = v;
+    k = (k + 1) % n;
+  }
+  for (let i = 0; i < x.length; i++) x[i] *= Math.min(1, (x.length - i) / (0.25 * SR));
+  return x;
+}
+
+/** A bowed string section note: three slightly detuned saws (band-limited), slow in and out. */
+function strings(into: Float32Array, start: number, seconds: number, hz: number, gain: number, attack = 0.9, release = 1.6) {
+  const s = at(start);
+  const len = Math.round((seconds + release) * SR);
+  for (const cents of [-7, 0, 6]) {
+    const f = hz * Math.pow(2, cents / 1200);
+    const dt = f / SR;
+    let ph = (cents + 7) / 23;
+    for (let i = 0; i < len && s + i < into.length; i++) {
+      const t = i / SR;
+      const vib = 1 + 0.0016 * Math.sin(2 * Math.PI * 5.1 * t + cents);
+      ph += dt * vib;
+      if (ph >= 1) ph -= 1;
+      let v = 2 * ph - 1;
+      if (ph < dt) {
+        const u = ph / dt;
+        v -= u + u - u * u - 1;
+      } else if (ph > 1 - dt) {
+        const u = (ph - 1) / dt;
+        v -= u * u + u + u + 1;
+      }
+      const env = Math.min(1, t / attack) * (t < seconds ? 1 : Math.max(0, 1 - (t - seconds) / release));
+      into[s + i] += v * env * gain;
+    }
+  }
+}
+
+/** A frame drum: a low skin thump with a little slap. */
+function drum(into: Float32Array, start: number, gain: number) {
+  thump(into, start, 120, 52, 0.22, gain);
+  const slap = buf(0.3);
+  burst(slap, 0, 0.03, 1);
+  band(slap, 180, 900);
+  const s = at(start);
+  for (let i = 0; i < slap.length && s + i < into.length; i++) into[s + i] += slap[i] * gain * 0.35;
+}
+
+{
+  const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+  const manifestFile = join(root, "public", "vo", "manifest.json");
+  if (!existsSync(manifestFile)) throw new Error("Run npm run voice first: the score follows the narration's timing.");
+  const plan = layout(JSON.parse(readFileSync(manifestFile, "utf8")).lines);
+  const sceneAt = (id: string) => plan.shots.find((s) => s.id === id)!.from / FPS;
+  const voiceAt = (id: string) => {
+    const s = plan.shots.find((x) => x.id === id)!;
+    return (s.from + s.voiceAt) / FPS;
+  };
+  const bell = plan.bell / FPS;
+  const LENGTH = plan.total / FPS + 2;
+
+  // Each section starts on the first bar at or after its scene.
+  type Texture = "dawn" | "gap" | "rome" | "proof" | "threat" | "attack" | "forge" | "close";
+  const SECTIONS: [number, Texture][] = [
+    [0, "dawn"],
+    [sceneAt("gap"), "gap"],
+    [sceneAt("plates") - 0.3, "rome"],
+    [sceneAt("sale"), "proof"],
+    [sceneAt("keys"), "threat"],
+    [sceneAt("attacks"), "attack"],
+    [sceneAt("forge"), "forge"],
+    [sceneAt("close"), "close"],
+  ];
+  // Chords as [root midi, minor?]: D minor, with its relatives.
+  const Dm: [number, boolean] = [50, true];
+  const C: [number, boolean] = [48, false];
+  const Bb: [number, boolean] = [46, false];
+  const A: [number, boolean] = [45, false];
+  const Gm: [number, boolean] = [43, true];
+  const F: [number, boolean] = [53, false];
+  const D: [number, boolean] = [50, false];
+  const CHORDS: Record<Texture, [number, boolean][]> = {
+    dawn: [Dm, Dm, Bb, C],
+    gap: [Dm, Bb, Gm, A],
+    rome: [Dm, C, Bb, A],
+    proof: [Dm, Bb, F, C],
+    threat: [Gm, Dm, Bb, A],
+    attack: [Gm, Dm, Bb, A],
+    forge: [Dm, Bb, C, A],
+    close: [Bb, Gm, A, D],
+  };
+
+  const BPM = 72;
+  const beat = 60 / BPM;
+  const bar = 4 * beat;
+  const lyre = buf(LENGTH);
+  const pad = buf(LENGTH);
+  const perc = buf(LENGTH);
+  const play = (time: number, midiNote: number, vel: number, bright = 0.5, long = 3.2) => {
+    const n = pluck(midi(midiNote), long, bright, 0.9965 + 0.002 * (1 - (midiNote - 40) / 40));
+    const s = at(time + 0.006 * noise());
+    const g = vel * (0.92 + 0.08 * noise());
+    for (let i = 0; i < n.length && s + i < lyre.length; i++) lyre[s + i] += n[i] * g;
+  };
+
+  let section = 0;
+  let since = 0;
+  let held = false;
+  for (let k = 0; k * bar < LENGTH - 1; k++) {
+    const t0 = k * bar;
+    while (section + 1 < SECTIONS.length && SECTIONS[section + 1][0] <= t0 + 0.2) {
+      section++;
+      since = 0;
+    }
+    const tex = SECTIONS[section][1];
+    const list = CHORDS[tex];
+    const [r, minor] = list[Math.min(since, list.length - 1)];
+    const last = tex === "close" && since >= list.length - 1;
+    const third = minor ? 3 : 4;
+    const tones = [r, r + 7, r + 12, r + 12 + third, r + 19, r + 24];
+    since++;
+    if (held) continue;
+
+    // strings: the chord, low and slow; the last one held to the end
+    const padGain = { dawn: t0 < voiceAt("hook") ? 0 : 0.016, gap: 0.022, rome: 0.028, proof: 0.026, threat: 0.032, attack: 0.036, forge: 0.03, close: 0.034 }[tex];
+    const padLen = last ? LENGTH - t0 : bar;
+    if (padGain > 0) {
+      for (const m of [r, r + 7, r + 12, r + 12 + third]) strings(pad, t0, padLen, midi(m), padGain, last ? 2.2 : 0.9, last ? 2.5 : 1.6);
+      if (tex === "threat" || tex === "attack" || tex === "close") strings(pad, t0, padLen, midi(r - 12), padGain * 0.9, 1.2, 1.6);
+    }
+
+    // the lyre
+    if (last) {
+      // a slow rolled chord on the last word, held under the bell
+      tones.forEach((m, i) => play(t0 + i * 0.07, m, 0.5 - i * 0.04, 0.45, 5));
+      held = true;
+      continue;
+    }
+    if (tex === "dawn" || tex === "gap" || tex === "close") {
+      play(t0, tones[0], 0.55, 0.35, 3.6);
+      play(t0 + 2 * beat, tones[2], 0.42, 0.4);
+      if (k % 2 === 1) play(t0 + 3.5 * beat, tones[4], 0.3, 0.5);
+      if (tex === "gap") play(t0 + beat, tones[1], 0.3, 0.35);
+    } else if (tex === "rome" || tex === "forge") {
+      const order = [0, 1, 2, 3, 4, 3, 2, 1];
+      order.forEach((ti, j) => play(t0 + (j * beat) / 2, tones[ti], j % 2 ? 0.3 : 0.42, 0.5));
+    } else if (tex === "proof") {
+      [0, 2, 1, 3].forEach((ti, j) => play(t0 + j * beat, tones[ti], 0.4, 0.5));
+      for (let j = 0; j < 4; j++) play(t0 + j * beat, r - 12, 0.32, 0.2, 1.2);
+    } else {
+      const order = [0, 2, 1, 3, 0, 2, 1, 4];
+      order.forEach((ti, j) => play(t0 + (j * beat) / 2, tones[ti] - 12 * (ti < 2 ? 0 : 1), j % 2 ? 0.28 : 0.4, 0.35));
+      drum(perc, t0, 0.5);
+      drum(perc, t0 + 1.5 * beat, 0.3);
+      if (tex === "attack") {
+        drum(perc, t0 + 2 * beat, 0.42);
+        drum(perc, t0 + 3 * beat, 0.36);
+        drum(perc, t0 + 3.5 * beat, 0.26);
+      }
+    }
+  }
+  // the lyre's wooden body: a warm low resonance and a little air
+  biquad(lyre, "peak", 240, 1.1, 3);
+  biquad(lyre, "peak", 2600, 0.9, -4);
+  biquad(pad, "lowpass", 1500, 0.6);
+  biquad(pad, "lowpass", 2400, 0.6);
+  const mix = buf(LENGTH);
+  for (let i = 0; i < mix.length; i++) mix[i] = lyre[i] * 0.85 + pad[i] + perc[i] * 0.55;
+  highpass(mix, 38);
+  for (let i = 0; i < mix.length; i++) mix[i] *= Math.min(1, i / (1.5 * SR), (mix.length - i) / (2 * SR));
+  wav("bed", hall(mix, 0.32, 2.6), 0.7);
+
+  // The ending: a bronze bell struck over a low D on the lyre, left to ring.
   const end = buf(6);
   kansa(end, 0, 293.66, 1, 1.4);
-  const low = strings.low;
-  for (let i = 0; i < low.length && i < end.length; i++) end[i] += low[i] * 0.35;
+  const low = pluck(midi(38), 5.5, 0.3, 0.999);
+  for (let i = 0; i < low.length; i++) end[i] += low[i] * 0.5;
   for (let i = 0; i < end.length; i++) end[i] *= Math.min(1, (end.length - i) / (1.5 * SR));
-  wav("end", room(end, 0.28, 1.4), 0.7);
+  wav("end", hall(end, 0.3, 2.8), 0.7);
+  console.log(`score: ${LENGTH.toFixed(1)}s, bell at ${bell.toFixed(1)}s`);
 }

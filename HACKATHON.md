@@ -88,7 +88,7 @@ Same five for every category; what changes is what the jury checks under each (t
 - **The demo moment:** the seller signs two offers; buyer A pays and gets the plot (title on EVM + receipt on Native, one tx); buyer B pays and is refused, money never leaves; an attacker with A's classical key is refused 7 ways.
 - **What's real:** every tx on diana; the plot and deed are labelled samples.
 - **Why it needs the sponsor's tech:** cross-VM bridge to qday-receipts (atomic title + receipt), pqcVerify and pqcKeyStatus (signatures checked in the contract), scoped EVM windows (buyer's money can only reach TitleDeed), hybrid txs (classical key alone moves nothing), QoreX message-signing format.
-- **Design thread:** Chola copper-plate land grants, plates bound on one ring under one seal (Leiden plates, returned to India 2026).
+- **Design thread:** Rome's sale by bronze and scales (land and price in one act, Gaius 1.119) and deeds bound with a cord and sealed against forgers (Suetonius, Nero 17). Switched from the Chola plates on 29 Nov: judges are unlikely to know the Cholas, and the Roman act is the product's mechanism itself. The mark (plates bound on one ring under one seal) stays.
 - **Picked by the user on:** 29 Nov 2026
 
 ## Timeline (local time, IST; 86.5 h from Sun 29 Nov 15:00)

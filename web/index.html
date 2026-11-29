@@ -31,7 +31,7 @@
         <span>Title Deed</span>
       </a>
       <nav aria-label="Sections">
-        <a href="#ring">The ring</a>
+        <a href="#ring">One act</a>
         <a href="#judge">The sale</a>
         <a href="#attacks">Stolen key</a>
         <a href="#try">Try it</a>
@@ -79,19 +79,67 @@
         </div>
       </section>
 
-      <!-- 3. The ring: the thread, old and new side by side -->
+      <!-- 3. One act: Rome's sale by bronze and scales, and ours, side by side -->
       <section id="ring" class="ring-sec">
         <header class="section-head">
-          <p class="eyebrow">One ring, one seal</p>
-          <h2>A thousand years ago, a land grant was bound on one ring under one seal. We bind the title and its receipt the same way.</h2>
+          <p class="eyebrow">One act, one seal</p>
+          <h2>Two thousand years ago, Rome sold land by bronze and scales: the land and the price changed hands in one act. We do it in one transaction.</h2>
         </header>
         <div class="ring-pair">
-          <figure class="leiden">
-            <img src="/img/leiden-plates-1280.webp" srcset="/img/leiden-plates-640.webp 640w, /img/leiden-plates-1280.webp 1280w" sizes="(max-width: 860px) 100vw, 46vw" width="1280" height="933" alt="Twenty-one dark copper plates fanned out on a thick bronze ring, closed by a round seal" loading="lazy" />
-            <figcaption><strong>Then.</strong> The Chola charter for Anaimangalam: 21 copper plates on a bronze ring under Rajendra Chola I's seal. Leiden returned it to India in 2026. Photo: Leiden University Libraries, Or. 1687, CC BY 4.0.</figcaption>
+          <figure class="rome" aria-label="A Roman balance held up before five witnesses: the land on the buyer's pan, the bronze on the seller's">
+            <svg viewBox="0 0 520 420" role="img" aria-labelledby="rome-title">
+              <title id="rome-title">By bronze and scales: the land goes to the buyer and the bronze to the seller, in one act</title>
+              <defs>
+                <linearGradient id="libra" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#c99a62" />
+                  <stop offset=".5" stop-color="#8a5a35" />
+                  <stop offset="1" stop-color="#4a3628" />
+                </linearGradient>
+                <radialGradient id="aes" cx=".35" cy=".3" r=".8">
+                  <stop offset="0" stop-color="#e0b27a" />
+                  <stop offset=".55" stop-color="#a8723f" />
+                  <stop offset="1" stop-color="#5e3b22" />
+                </radialGradient>
+                <radialGradient id="wax" cx=".36" cy=".3" r=".8">
+                  <stop offset="0" stop-color="#b8443a" />
+                  <stop offset=".6" stop-color="#7e1d22" />
+                  <stop offset="1" stop-color="#3a1012" />
+                </radialGradient>
+                <pattern id="plot-hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                  <line x1="0" y1="0" x2="0" y2="9" stroke="#b0582f" stroke-width="2.2" stroke-opacity=".6" />
+                </pattern>
+              </defs>
+              <!-- five witnesses -->
+                <g transform="translate(160 40)"><circle r="17" fill="url(#wax)" /><circle r="12" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="1.5" /><text class="wax-n" y="4.5" text-anchor="middle">I</text></g>
+                <g transform="translate(210 40)"><circle r="17" fill="url(#wax)" /><circle r="12" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="1.5" /><text class="wax-n" y="4.5" text-anchor="middle">II</text></g>
+                <g transform="translate(260 40)"><circle r="17" fill="url(#wax)" /><circle r="12" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="1.5" /><text class="wax-n" y="4.5" text-anchor="middle">III</text></g>
+                <g transform="translate(310 40)"><circle r="17" fill="url(#wax)" /><circle r="12" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="1.5" /><text class="wax-n" y="4.5" text-anchor="middle">IV</text></g>
+                <g transform="translate(360 40)"><circle r="17" fill="url(#wax)" /><circle r="12" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="1.5" /><text class="wax-n" y="4.5" text-anchor="middle">V</text></g>
+              <text class="rome-label" x="260" y="80" text-anchor="middle">FIVE WITNESSES</text>
+              <!-- the scale-holder's ring, the beam, the pointer -->
+              <circle cx="260" cy="110" r="14" fill="none" stroke="url(#libra)" stroke-width="5" />
+              <line x1="260" y1="124" x2="260" y2="186" stroke="#6e4527" stroke-width="6" stroke-linecap="round" />
+                <path d="M80 186 L18 312 M80 186 L80 312 M80 186 L142 312" stroke="#5e3b22" stroke-width="2" stroke-dasharray="5 3" />
+                <path d="M10 312 Q 80 362 150 312 Z" fill="url(#libra)" stroke="#4a3628" stroke-width="1.5" />
+                <path d="M10 312 H150" stroke="#e2c08a" stroke-width="3" stroke-linecap="round" opacity=".75" />
+                <path d="M440 186 L378 312 M440 186 L440 312 M440 186 L502 312" stroke="#5e3b22" stroke-width="2" stroke-dasharray="5 3" />
+                <path d="M370 312 Q 440 362 510 312 Z" fill="url(#libra)" stroke="#4a3628" stroke-width="1.5" />
+                <path d="M370 312 H510" stroke="#e2c08a" stroke-width="3" stroke-linecap="round" opacity=".75" />
+              <line x1="80" y1="186" x2="440" y2="186" stroke="#7d4f2c" stroke-width="10" stroke-linecap="round" />
+              <line x1="84" y1="183" x2="436" y2="183" stroke="#c99a62" stroke-width="2.5" stroke-linecap="round" stroke-opacity=".8" />
+              <line x1="260" y1="186" x2="260" y2="146" stroke="#4a3628" stroke-width="4" stroke-linecap="round" />
+              <circle cx="260" cy="186" r="10" fill="#4a3628" stroke="#c99a62" stroke-width="3" />
+              <!-- the land, now the buyer's; the bronze, now the seller's -->
+              <rect x="52" y="254" width="56" height="56" fill="#f2e9da" />
+              <rect x="52" y="254" width="56" height="56" fill="url(#plot-hatch)" stroke="#b0582f" stroke-width="3" />
+              <polygon points="406,302 418,286 442,284 464,293 470,306 452,314 424,315 410,310" fill="url(#aes)" stroke="#4a3628" stroke-width="2" />
+              <text class="rome-label" x="80" y="392" text-anchor="middle">LAND → BUYER</text>
+              <text class="rome-label" x="440" y="392" text-anchor="middle">BRONZE → SELLER</text>
+            </svg>
+            <figcaption><strong>Then.</strong> Rome's sale by bronze and scales: before five witnesses, the buyer struck the scale with a piece of bronze and gave it to the seller in place of the price. Gaius, Institutes 1.119.</figcaption>
           </figure>
 
-          <figure class="plates" aria-label="Two copper plates on one sealed ring: the title on the EVM lane and the receipt on the Native lane">
+          <figure class="plates" aria-label="Two plates bound through their holes on one sealed ring: the title on the EVM lane and the receipt on the Native lane">
             <svg viewBox="0 0 520 560" role="img" aria-labelledby="plates-title">
               <title id="plates-title">The title and the receipt, bound on one ring</title>
               <defs>
@@ -111,6 +159,9 @@
                   <stop offset="1" stop-color="#2b1e12" />
                 </radialGradient>
               </defs>
+
+              <!-- the back half of the ring, behind both plates -->
+              <path d="M123 355 A26 97 0 0 1 123 161" transform="rotate(-4 123 258)" fill="none" stroke="url(#bronze)" stroke-width="11" />
 
               <!-- back plate: Native receipt -->
               <g class="plate plate-native" transform="translate(96 226) rotate(3)">
@@ -138,10 +189,10 @@
                 <text class="engr small" x="86" y="222" id="pl-sales">sales …</text>
               </g>
 
-              <!-- the ring through both holes, and the seal -->
-              <g class="ring" transform="rotate(-8 123 258)">
-                <ellipse cx="123" cy="258" rx="26" ry="100" fill="none" stroke="url(#bronze)" stroke-width="11" />
-                <ellipse cx="123" cy="258" rx="26" ry="100" fill="none" stroke="#c9a46c" stroke-opacity=".35" stroke-width="2" />
+              <!-- the front half of the ring: out of one hole, over the plates, into the other -->
+              <g class="ring" transform="rotate(-4 123 258)">
+                <path d="M123 161 A26 97 0 0 1 123 355" fill="none" stroke="url(#bronze)" stroke-width="11" stroke-linecap="round" />
+                <path d="M123 161 A26 97 0 0 1 123 355" fill="none" stroke="#c9a46c" stroke-opacity=".35" stroke-width="2" />
               </g>
               <g class="seal" transform="translate(86 262)">
                 <circle class="blot" r="40" fill="none" stroke="#b0582f" stroke-width="3" />
@@ -161,17 +212,19 @@
         </div>
         <div class="ring-text">
           <p>
-            A grant of several plates was held together by a ring carrying the royal seal, so no plate could be
-            swapped without breaking it. Forgers copied the plates anyway: historians list dozens of spurious grants.
+            Rome's oldest way to sell land was by bronze and scales. Before five witnesses and a man holding the
+            scale, the buyer struck it with a piece of bronze and gave the bronze to the seller in place of the price.
+            The land and the price changed hands in one act. Later, against forgers, deeds were bound: tablets bored,
+            a cord passed through the holes three times, and sealed.
           </p>
           <p>
-            Title Deed keeps the ring and changes the seal. The title and its receipt can only change together, and
+            Title Deed keeps the one act and changes the seal. The title and its receipt can only change together, and
             the seal is a post-quantum signature, because a title has to outlive every key that signs it. Experts put
             the chance of a quantum computer that breaks today's signatures at 28 to 49% within ten years.
           </p>
           <p class="cite">
-            <a href="https://www.universiteitleiden.nl/en/news/2026/05/leiden-university-to-return-chola-plates-to-india">Leiden University, 2026</a> ·
-            <a href="https://halshs.archives-ouvertes.fr/halshs-01892990v1/file/%5B9783110541397%20-%20Manuscripts%20and%20Archives%5D%20Indian%20Copper-Plate%20Grants%20Inscriptions%20or%20Documents.pdf">Indian copper-plate grants (HAL)</a> ·
+            <a href="https://en.wikipedia.org/wiki/Mancipatio">Gaius, Institutes 1.119</a> ·
+            <a href="https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Suetonius/12Caesars/Nero*.html#17">Suetonius, Nero 17</a> ·
             <a href="https://globalriskinstitute.org/publication/quantum-threat-timeline-report-2025b/">Global Risk Institute, Quantum Threat Timeline 2025</a>
           </p>
         </div>
@@ -330,13 +383,13 @@
       </div>
       <div class="foot-small">
         <p>A testnet demo. Test QOR has no value; the plot and deed are samples. Not legal advice and not a land registry.</p>
-        <p>Built with the QoreChain SDK, QoreSign, the EVM and PQC kits and the qday-receipts contract from the Build Before Q-Day workshops (Apache-2.0). Photo of the Chola plates: Leiden University Libraries, Or. 1687, via Wikimedia Commons, CC BY 4.0. Engraved scenes (helmet, broken bridge, aqueduct, bronze horse) re-toned from a wallpaper set shared on X; creator not yet identified. Code: Apache-2.0.</p>
+        <p>Built with the QoreChain SDK, QoreSign, the EVM and PQC kits and the qday-receipts contract from the Build Before Q-Day workshops (Apache-2.0). Rome's sale by bronze and scales: Gaius, Institutes 1.119; deeds bound against forgers: Suetonius, Nero 17. Engraved scenes (helmet, broken bridge, aqueduct, bronze horse) re-toned from a wallpaper set shared on X; creator not yet identified. Code: Apache-2.0.</p>
       </div>
       <p class="foot-word" aria-hidden="true">Title Deed</p>
     </footer>
 
     <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-      <!-- The Leiden plates, simplified: plates fanned in one ring, the seal at the front.
+      <!-- The mark: plates bound on one ring, the seal at the front.
            Ring and seal use currentColor, the gaps between plates use --gap, so the same
            glyph works on the copper mark and on the dark bronze seal. -->
       <symbol id="mark-glyph" viewBox="0 0 40 40">

@@ -18,7 +18,7 @@ Title Deed was built for Build Before Q-Day with an AI coding agent doing most o
 | Scripts | Wrote `scripts/` (accounts, key registration, scoped EVM windows, deploy, the full on-chain run and the leaked-key attack run) |
 | Site | Wrote `web/` (the one-page judge path, live chain reads in the browser) |
 | Docs | Drafted this file, the README and the submission text |
-| Video | Wrote and built `film/`: the script (the plot of land narrates its own sale), Deepgram Aura-2 narration with Nova-3 word timing for the captions, real screenshots of the live site taken by a script (including a real forge attempt), motion graphics in Remotion, and the music and sound effects synthesized in code (a tanpura drone and a bronze bell, no samples) |
+| Video | Wrote and built `film/`: the script (the plot of land narrates its own sale), Deepgram Aura-2 narration with Nova-3 word timing for the captions, real screenshots of the live site taken by a script (including a real forge attempt), motion graphics in Remotion, and the music and sound effects synthesized in code (a plucked lyre over low strings, cut to the narration, and a bronze bell, no samples) |
 
 ## What the human did
 

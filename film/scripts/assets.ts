@@ -1,5 +1,5 @@
-// Gathers the film's still assets into public/: the site's fonts and engravings, the Leiden plates
-// photo, and two more engravings from the wallpaper set, re-toned onto the site's palette.
+// Gathers the film's still assets into public/: the site's fonts and engravings, and two more
+// engravings from the wallpaper set, re-toned onto the site's palette.
 //
 //   node scripts/assets.ts
 
@@ -26,18 +26,12 @@ const fonts: [string, string][] = [
 ];
 for (const [pkg, file] of fonts) copyFileSync(join(web, "node_modules", "@fontsource", pkg, "files", file), join(pub, "fonts", file));
 
-for (const img of ["helmet-2400.webp", "broken-bridge-2400.webp", "aqueduct-2400.webp", "horse-2400.webp", "leiden-plates-1280.webp"]) copyFileSync(join(web, "public", "img", img), join(pub, "img", img));
+for (const img of ["helmet-2400.webp", "broken-bridge-2400.webp", "aqueduct-2400.webp", "horse-2400.webp"]) copyFileSync(join(web, "public", "img", img), join(pub, "img", img));
 copyFileSync(join(web, "public", "mark.svg"), join(pub, "img", "mark.svg"));
 
 // The colossal foot (land outlives its owners) and the fallen columns (keys will fall).
 for (const [src, name, ramp] of [["HYSfFDAaEAAx10k.jpeg", "foot", "bronze"], ["HYSfBI7b0AA4a-q.jpeg", "ruins", "copper"]]) {
   const run = spawnSync("python3", [join(film, "scripts", "tone.py"), join(walls, src), join(pub, "img", name), ramp], { encoding: "utf8" });
-  if (run.status !== 0) throw new Error(run.stderr);
-  process.stdout.write(run.stdout);
-}
-// The Leiden plates off their white studio background, so they sit on the film's paper.
-{
-  const run = spawnSync("python3", [join(film, "scripts", "cutout.py"), join(pub, "img", "leiden-plates-1280.webp"), join(pub, "img", "leiden-cutout.webp")], { encoding: "utf8" });
   if (run.status !== 0) throw new Error(run.stderr);
   process.stdout.write(run.stdout);
 }

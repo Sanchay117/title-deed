@@ -81,10 +81,10 @@ export function Film({ captions, music, plan }: FilmProps) {
   );
 }
 
-/** A tanpura drone under the whole film, low under the voice, lifting at the end, then one bell. */
+/** The lyre and strings under the whole film, low under the voice, lifting at the end, then one bell. */
 function Score({ plan }: { plan: Plan }) {
   const close = plan.shots.at(-1)!;
-  const stop = plan.bell + 40;
+  const stop = plan.bell + 90;
   const level = (frame: number) => {
     const open = interpolate(frame, [0, 40], [0, 1], clamp);
     const swell = interpolate(frame, [close.from + close.voiceAt + 90, close.from + close.voiceAt + 150], [0, 1], clamp);
@@ -93,7 +93,7 @@ function Score({ plan }: { plan: Plan }) {
   };
   return (
     <>
-      <Sequence from={0} durationInFrames={stop} name="tanpura">
+      <Sequence from={0} durationInFrames={stop} name="score">
         <Audio src={staticFile("sfx/bed.wav")} volume={(f) => level(f)} />
       </Sequence>
       <Sequence from={plan.bell} durationInFrames={plan.total - plan.bell} name="last bell">

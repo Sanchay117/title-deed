@@ -1,12 +1,15 @@
 /**
- * The narration, one line per scene, in the voice of the plot itself: the sample plot from the
- * real run (Khasra 112/4, Gomti Nagar, Lucknow, labelled a sample in web/public/offer-a.txt).
+ * The narration, one line per scene, in the voice of the plot itself: plot 1, the sample plot
+ * from the real run (labelled a sample on chain and in web/public/offer-a.txt).
  *
  * Every fact is from the repo's README and the site, with their sources:
  * - 66% of civil cases in India's district courts are about land or property: DAKSH Access to
  *   Justice survey, 9,000 litigants, 2016.
- * - Chola grants on copper plates, strung on one ring under the king's seal; forgers copied
- *   them anyway: Leiden University (Or. 1687), and the HAL paper on Indian copper-plate grants.
+ * - Rome's sale by bronze and scales (mancipatio): five Roman citizens as witnesses and a
+ *   scale-holder; the buyer strikes the scale with bronze and gives it to the seller "quasi pretii
+ *   loco", as if in place of the price: Gaius, Institutes 1.119.
+ * - Against forgers, tablets were bored, a cord passed through the holes three times, and then
+ *   sealed ("obsignarentur"): Suetonius, Nero 17.
  * - 28 to 49% within ten years: Global Risk Institute, Quantum Threat Timeline 2025.
  * - The run on qorechain-diana, 29 Nov 2026 (web/public/run.json): buyer A paid 1 test QOR, title
  *   to A, seller paid, Native receipt #76 in the same transaction; buyer B refused with
@@ -36,7 +39,7 @@ export const NARRATOR = "aura-2-athena-en";
 export const SCRIPT: Line[] = [
   {
     id: "open",
-    text: "I'm a plot of land in Lucknow. I was here before the people who own me, and I'll be here long after them.",
+    text: "I'm a plot of land. I was here before the people who own me, and I'll be here long after them.",
     lead: 1.0,
     tail: 0.5,
   },
@@ -68,15 +71,14 @@ export const SCRIPT: Line[] = [
   },
   {
     id: "plates",
-    text: "A thousand years ago, the Cholas wrote land grants on copper plates, strung them on one bronze ring, and closed it with the king's seal. No plate could be swapped without breaking the seal. Forgers copied the plates anyway.",
-    say: "A thousand years ago, the Cholas wrote land grants on copper plates, strung them on one bronze ring, and closed it with the king's seal. No plate could be swapped without breaking the seal. Forgers... copied the plates anyway.",
+    text: "Two thousand years ago, Rome sold land by bronze and scales. Before five witnesses, the buyer struck the scales with bronze, and handed it to the seller. Land and price changed hands in one act. And against forgers, the deed was bound with a cord, and sealed.",
     lead: 0.5,
-    tail: 0.7,
+    tail: 1.3,
   },
   {
     id: "ring",
-    text: "Title Deed keeps the ring, and changes the seal. My title sits on QoreChain's EVM lane, my receipt on its Native lane. One transaction moves the title, pays the seller, and writes the receipt. Or nothing moves at all.",
-    say: "Title Deed keeps the ring, and changes the seal. My title sits on CoreChain's E V M lane, my receipt on its Native lane. One transaction moves the title, pays the seller, and writes the receipt. Or nothing moves at all.",
+    text: "Title Deed keeps the one act, and changes the seal. My title sits on QoreChain's EVM lane, my receipt on its Native lane. One transaction moves the title, pays the seller, and writes the receipt. Or nothing moves at all.",
+    say: "Title Deed keeps the one act, and changes the seal. My title sits on CoreChain's E V M lane, my receipt on its Native lane. One transaction moves the title, pays the seller, and writes the receipt. Or nothing moves at all.",
     lead: 0.4,
     tail: 0.8,
   },
