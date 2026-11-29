@@ -26,13 +26,13 @@ So I built Title Deed, a land register where the money, the title and a public r
 
 A stolen classical key sells nothing: every change of title needs the owner's ML-DSA-87 signature, checked on chain.
 
-Proof, on the diana testnet on 29 Nov: buyer A bought plot 1, and the title and Native receipt #76 changed in the same block. Buyer B paid with a second offer for the same plot and was refused; B's money never left. Two rollback drills undid both lanes. An attacker holding buyer A's classical key tried 7 ways and was refused 7 times.
+Proof, on the diana testnet on 29 Nov: buyer A bought plot 1, and the title and Native receipt #76 changed in the same block. Buyer B paid with a second offer for the same plot and was refused; B's money never left. Two rollback drills undid both lanes. An attacker holding buyer A's classical key tried 7 ways and was refused 7 times. On the site you can try it yourself: forge the owner's signature with a fresh post-quantum key and watch the live contract refuse it.
 
 Try it, no wallet: https://title-deed.vercel.app/ · Video: [video] · Code: https://github.com/Sanchay117/title-deed
 
 ## What to try
 
-Open https://title-deed.vercel.app/. Press "See the real sale", then click any transaction. The page reads it live from the testnet and shows what moved on each lane, or why it was refused. About a minute, no wallet.
+Open https://title-deed.vercel.app/ and press "Try to take the plot". Forge the owner's signature with a fresh post-quantum key made in your browser, or replay buyer B's real payment: the live contract refuses both, and the chain shows you why. Then press "See the real sale" and click any transaction to check it live. About two minutes, no wallet.
 
 ## How it's made
 
@@ -47,7 +47,7 @@ Why two VMs: the receipt goes into `qday-receipts`, a public receipt book on the
 
 Threat model: an attacker who has stolen a buyer's classical key. The demo ran seven such attacks on testnet; the README lists each with its transaction or the chain's refusal. The contract has 20 Foundry tests, including the double sale, forged and expired offers, an old offer after the title comes back, and both rollback directions.
 
-The site reads everything live from the public RPC and REST endpoints, with no server. Clicking a transaction opens a check that follows an EVM call across to the receipt it wrote on the Native lane.
+The site reads everything live from the public RPC and REST endpoints, with no server. Clicking a transaction opens a check that follows an EVM call across to the receipt it wrote on the Native lane. "Try to take the plot" makes an ML-DSA-87 key in the browser with `@qorechain/pqc`, signs the contract's own offer text, and simulates the purchase against the live contract: `pqcVerify` confirms the forged signature is genuine for the visitor's key, and Title Deed still refuses it because it is not the owner's registered key.
 
 ## Links
 

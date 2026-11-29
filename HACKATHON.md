@@ -122,7 +122,7 @@ Blind judge 1 (Sonnet subagent, 29 Nov, on localhost with the submission text on
 - Chola ring story felt like a detour before the proof → kept; "See the real sale" skips straight to the proof
 
 Blind judge 2 (Sonnet subagent, 29 Nov, on the live site, told to assume a good video and X post exist): **about 82/100** (Works 8, Tech 8.5, PQ 8, Originality 8, Clarity 8.5), "top three, plausibly first". Matched every page number against the README.
-- Biggest ask: let a judge do something live instead of replaying a recorded run (e.g. "try to buy plot 1 now") → idea: in-browser forged offer and replayed offer, simulated against the live contract with `eth_call` (no wallet, no keys, no cost) → waiting on the user
+- Biggest ask: let a judge do something live instead of replaying a recorded run (e.g. "try to buy plot 1 now") → idea: in-browser forged offer and replayed offer, simulated against the live contract with `eth_call` (no wallet, no keys, no cost) → built as "Try to take the plot" (hero button, nav, section after the attacks); forge shows `pqcVerify` = genuine for the visitor's key, then `BadPqcSignature`; replay shows `TitleAlreadyMoved(0, 1)`; uses `@qorechain/pqc` in the browser → re-tested on live: see below
 - Second ask: hashes for the 4 attacks the chain refused before a block → not possible (nothing reached a block); README Limits says so
 - README contract link still opened the explorer on mainnet → now opens the site's check of the deploy tx
 - "Nobody can sell it twice" read as an overclaim for a real registry (one registrar key, sample deed) → Limits section covers it; tagline kept

@@ -34,6 +34,7 @@
         <a href="#ring">The ring</a>
         <a href="#judge">The sale</a>
         <a href="#attacks">Stolen key</a>
+        <a href="#try">Try it</a>
         <a href="#bridge">Two lanes</a>
         <a href="#proof">Proof</a>
       </nav>
@@ -53,13 +54,13 @@
           </p>
           <div class="actions">
             <a class="btn" href="#judge">See the real sale <span aria-hidden="true">↓</span></a>
-            <a class="btn ghost" id="hero-tx" href="#proof">Check the sale live</a>
+            <a class="btn ghost" href="#try">Try to take the plot <span aria-hidden="true">↓</span></a>
           </div>
         </div>
         <dl class="live" aria-live="polite">
           <div><dt>diana block</dt><dd id="live-block">…</dd></div>
           <div><dt>plot <span id="live-plot-id">…</span> owner</dt><dd id="live-owner">…</dd></div>
-          <div><dt>Native receipt</dt><dd id="live-receipt">…</dd></div>
+          <div><dt>Native receipt</dt><dd><a class="live-link" id="hero-tx" href="#proof" title="Check the sale live"><span id="live-receipt">…</span></a></dd></div>
           <div><dt>stolen-key attacks blocked</dt><dd id="live-attacks">…</dd></div>
         </dl>
       </section>
@@ -199,6 +200,29 @@
             <thead><tr><th>Attempt</th><th>How</th><th>What happened</th></tr></thead>
             <tbody id="attack-rows"><tr><td colspan="3">Loading…</td></tr></tbody>
           </table>
+        </div>
+      </section>
+
+      <!-- 5b. Live attempts a visitor can run -->
+      <section id="try" class="try">
+        <header class="section-head">
+          <p class="eyebrow">Now you try</p>
+          <h2>Try to take plot 1 yourself.</h2>
+          <p class="note">Each button builds a real transaction in your browser and runs it against the live contract as a simulation: the chain executes it and says what would happen, but nothing is sent and nothing is spent. No wallet.</p>
+        </header>
+        <div class="try-grid">
+          <article class="try-card">
+            <h3>Forge the owner's signature</h3>
+            <p>Your browser makes a brand-new ML-DSA-87 key and signs an offer selling plot 1 to the attacker, in exactly the words the real owner would sign.</p>
+            <button type="button" class="btn" data-try="forge">Forge an offer and try it</button>
+            <ol class="try-log" aria-live="polite"></ol>
+          </article>
+          <article class="try-card">
+            <h3>Sell it a second time</h3>
+            <p>Take buyer B's real payment from the recorded sale and run the same bytes again, against the chain as it is right now.</p>
+            <button type="button" class="btn" data-try="replay">Replay it now</button>
+            <ol class="try-log" aria-live="polite"></ol>
+          </article>
         </div>
       </section>
 

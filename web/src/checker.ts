@@ -104,7 +104,18 @@ function bytesToText(hex: Hex) {
   return new TextDecoder().decode(Uint8Array.from((hex.slice(2).match(/../g) ?? []).map((b) => parseInt(b, 16))));
 }
 
-function explainRevert(data: Hex | undefined): string {
+/** The revert data inside a failed eth_call, wherever viem nested it. */
+export function revertDataOf(e: unknown): Hex | undefined {
+  let c: unknown = e;
+  while (c && typeof c === "object") {
+    const d = (c as { data?: unknown }).data;
+    if (typeof d === "string" && d.startsWith("0x")) return d as Hex;
+    c = (c as { cause?: unknown }).cause;
+  }
+  return undefined;
+}
+
+export function explainRevert(data: Hex | undefined): string {
   if (!data || data === "0x") return "reverted (no reason returned)";
   try {
     const e = decodeErrorResult({ abi: TITLE_DEED_ABI, data });
@@ -211,15 +222,7 @@ async function checkEvm(hash: Hex, ctx: Ctx): Promise<Result> {
     try {
       await client.call({ account: tx.from, to: tx.to!, data: tx.input, value: tx.value, gas: tx.gas, blockNumber: rc.blockNumber - 1n });
     } catch (e) {
-      let c: unknown = e;
-      while (c && typeof c === "object") {
-        const d = (c as { data?: unknown }).data;
-        if (typeof d === "string" && d.startsWith("0x")) {
-          reason = d as Hex;
-          break;
-        }
-        c = (c as { cause?: unknown }).cause;
-      }
+      reason = revertDataOf(e);
     }
     rows.push([drill ? "what failed" : "why refused", explainRevert(reason)]);
     rows.push(["Native lane", "nothing written: the bridge call was undone together with the rest of the transaction"]);

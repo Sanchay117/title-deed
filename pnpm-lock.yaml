@@ -48,6 +48,9 @@ importers:
       '@fontsource/rozha-one':
         specifier: ^5.3.0
         version: 5.3.0
+      '@qorechain/pqc':
+        specifier: ^0.2.3
+        version: 0.2.3
       viem:
         specifier: ^2.58.8
         version: 2.58.8(typescript@7.0.2)

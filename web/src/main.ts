@@ -3,6 +3,7 @@ import { decodeAbiParameters, type Hex } from "viem";
 // Public QoreChain testnet endpoints. Since 28 Nov 2026 they answer browsers
 // directly (CORS), so this page reads the chain with no server in between.
 import { REST, TITLE_DEED_ABI as abi, client, initChecker, openChecker } from "./checker";
+import { initTry } from "./try";
 
 const REPO = "https://github.com/Sanchay117/title-deed";
 
@@ -285,6 +286,15 @@ async function main() {
   renderSteps(RUN);
   renderAttacks(RUN);
   renderProof(RUN);
+  const second = RUN.steps.find((s) => s.key === "double-sale")?.txs.find((t) => t.lane === "evm");
+  if (second && RUN.accounts.mallory)
+    initTry({
+      contract: run.contract,
+      plotId: BigInt(run.plotId),
+      attacker: run.accounts.mallory.evm as Hex,
+      doubleSaleTx: second.hash as Hex,
+      nameOf: (a) => nameOf(run, a),
+    });
   fetch("/offer-a.txt")
     .then((x) => (x.ok ? x.text() : ""))
     .then((t) => t && ($("offer-text")!.textContent = t));
