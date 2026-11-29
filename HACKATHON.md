@@ -99,7 +99,7 @@ Same five for every category; what changes is what the jury checks under each (t
 | 80% · Wed 2 Dec 12:00 | Judge test done, fixes on the live URL | |
 | Wed 2 Dec 23:00 | Submitted (6.5 h before the deadline) | |
 
-Public updates: one X post with #BuildBeforeQDay and @QoreChain when the core flow is live (Tue 1 Dec), one with the video before submitting.
+Public updates: one X post with #BuildBeforeQDay and @QoreChain when the core flow is live (Tue 1 Dec), one with the video before submitting. Done in one: the trailer thread went up on 30 Nov (link below).
 
 ## On chain (diana)
 - TitleDeed `0x1687552822cd39607faf5781010ffb125d5728b0` (`qor1z6r422pze5ukqla027qszrlmzfw4w29sjg5498`), deploy tx `0xdf86…714a`, 29 Nov.
@@ -130,9 +130,9 @@ Blind judge 2 (Sonnet subagent, 29 Nov, on the live site, told to assume a good 
 
 ## Links
 - Live (no sign-up): https://title-deed.vercel.app/
-- Video:
+- Video: https://youtu.be/x6gMcF6n_iA (trailer for X: film/out/title-deed-trailer.mp4)
 - Code: https://github.com/Sanchay117/title-deed
-- Social post:
+- Social post: https://x.com/eepy_engineer/status/2127110620319531214 (30 Nov, with the trailer, two replies)
 
 ## Retro (after results)
 - Result:

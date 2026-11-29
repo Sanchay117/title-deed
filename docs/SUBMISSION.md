@@ -54,6 +54,7 @@ The site reads everything live from the public RPC and REST endpoints, with no s
 - Live demo: https://title-deed.vercel.app/
 - Video: https://youtu.be/x6gMcF6n_iA
 - GitHub: https://github.com/Sanchay117/title-deed
+- X post: https://x.com/eepy_engineer/status/2127110620319531214
 
 ## Testnet addresses
 

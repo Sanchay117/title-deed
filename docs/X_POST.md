@@ -1,5 +1,7 @@
 # X post: the trailer
 
+Posted 30 Nov 2026: https://x.com/eepy_engineer/status/2127110620319531214
+
 Attach `film/out/title-deed-trailer.mp4` to the first post. The trailer has captions burned in, so it works muted. Counts are measured the way X counts (every link is 23) and noted under each post.
 
 ## Post (with the trailer)
