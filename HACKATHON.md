@@ -1,0 +1,115 @@
+# HACKATHON.md
+
+The source of truth for this entry. Check every decision against it, and keep it current.
+
+## The event
+- **Name and link:** Build Before Q-Day: The QoreChain Developer Fest, https://build.qorechain.io/
+- **Track:** to be picked (see Ideas). Leaning Cross-VM.
+- **Deadline:** 2 Dec 2026 23:59 UTC = **Thu 3 Dec 2026 05:29 IST**. Target: submitted by Wed 2 Dec 23:00 IST.
+- **After the deadline:** checks 3 to 5 Dec, jury 6 to 15 Dec, winners at the live demo show 16 Dec, paid in stablecoin 17 to 22 Dec. Repos are read only after the deadline, except jury change requests to finalists (48 h to answer).
+- **Judges:** a jury (QoreChain team), after automatic and manual checks. People's Choice is a QoreX mainnet vote (wallets with 10+ QOR).
+- **Prizes:** $20,000 total, 61 prizes. Rules say prizes and dates "may still change until the end of the event".
+
+| Category | Prizes | Team | Field on 29 Nov 15:00 IST |
+|---|---|---|---|
+| Quantum Pass | 10 x $150, then 20 x $50 raffle | 1 to 2 | 67 |
+| Post-Quantum dApp | $1,500 / $750 / $500 | 1 to 3 | 62 |
+| Post-Quantum AI Agents | $1,500 / $750 | 1 to 4 | 49 |
+| Encrypted Apps | $1,500 / $750 | 1 to 4 | 41 |
+| Cross-VM | **TBA** | 1 to 4 | **10** |
+| Protocol Builders | $3,000 / $1,500 | **2 to 4** | 17 |
+
+Field counts are a floor: expect a late surge, mostly in the easy lanes (Quantum Pass). Cross-VM is gated by the governance allowlist, so it should grow least.
+
+Special awards on top of the category (a project can stack these):
+- **Quantum Campus**, 1 x $500: every team member a verified student. The user is a final-year IIIT-Delhi student, so we qualify solo.
+- **Best AI-Native Build**, 1 x $500: tick the box and add `AI_USAGE.md` (workflow, generated work, human contribution).
+- **Top-Quality**, 7 x $250: highest scores that won nothing else, at least 70/100 with the jury.
+- **Regional**, 5 x $200: India is Asia-Pacific. Highest-scored project of the region that won nothing else.
+- **People's Choice**, $500 / $300 / $200: QoreX mainnet vote 6 to 15 Dec.
+- Q-Day Survivor: closed (drill was 18 Nov).
+
+## Judging criteria (quoted exactly, FAQ "Is the jury rubric the same for every category?")
+Same five for every category; what changes is what the jury checks under each (the category requirements).
+
+| Criterion | Weight | What would score a 10 here |
+|---|---|---|
+| Works as described | 25% | Judge path works on the live URL with no wallet; every claim in the README is a link to a real diana tx |
+| QoreChain tech usage, verified in the repo and on chain | 25% | Many features show VERIFIED on the project page (kits in package.json, features proven by txs from listed qor1 addresses) |
+| Post-quantum correctness and security | 20% | Domain-separated ML-DSA-87 messages, pqcKeyStatus with possessionProven, scoped window, a leaked-ECDSA attack run with its log |
+| Originality | 15% | Not one of the 10 Cross-VM entries' ideas; a reason for two VMs that is not just "a receipt" |
+| Clarity, UX and documentation | 15% | Plain README top, one-click demo, 3-minute video |
+
+## Must-do items
+- [ ] Registration complete: GitHub, X and QoreX testnet address connected on build.qorechain.io (user)
+- [ ] Every team member registers individually
+- [ ] Public GitHub repo, **MIT or Apache-2.0** licence file
+- [ ] README crediting every kit, template and library used
+- [ ] Featured image
+- [ ] Video, **up to 3 minutes**
+- [ ] Testnet address(es) used, listed on the project page (only listed qor1 addresses count for Verified)
+- [ ] Built during the event (fresh repo, commits from now)
+- [ ] Country on the project form: India (Asia-Pacific)
+- [ ] Tick AI-native and add `AI_USAGE.md`
+- [ ] Category requirements (Cross-VM): "A working EVM-to-Native call to an approved Native contract, with atomic execution shown on testnet."
+- [ ] Never commit keys, mnemonics, recovery codes or `.env`
+
+## Submission form
+| Field | Limit | Status |
+|---|---|---|
+| Project name, tagline, category | ? | |
+| About | ? | |
+| How it's made | ? (mention audit / threat model here) | |
+| GitHub, demo, video links | | |
+| Testnet addresses | | |
+| Kits and network features (Declared) | | |
+| Special awards: AI-native, country | | |
+
+(Fill limits once the user opens the project form: it is behind login.)
+
+## What the sponsor is pushing this round
+- 28 Nov: public REST, RPC and EVM RPC now send CORS `*`, so a web page can read the chain with no server (FAQ, "Can I call the REST and RPC endpoints straight from a browser?").
+- 28 Nov: a second diana node "gives you a second source" for cross-checks.
+- Stated gaps: "The explorer has no cross-VM view yet that links a call to its final outcome"; no source verification on the explorer; QCAI has no QoreChain EVM setting yet; no wallet button for native AMM swaps or KEM key registration.
+- QoreX `signArbitrary` (ML-DSA-87 message signing) and `verifyMessageWithChain`; QoreX handles.
+- Approved Native contracts for the bridge (crossvm params, 29 Nov): `qday-receipts` (code 865, no admin, open to every builder, notes up to 140 chars), plus test and two builders' own contracts (aegis-flight, sealbook-escrow via governance).
+
+## Past winners
+- First edition; no past winners. The strongest live rival seen: **Whisper** (Encrypted Apps): plain-words README with four real cases, a no-wallet `/demo` and `/check`, an 8-attack leaked-key test log, Playwright runs with the real QoreX extension, AI_USAGE.md. That is the bar.
+
+## The user
+- Hours available: (ask)
+- Team and skills: solo; final-year CSAM at IIIT-Delhi (student).
+- Already built: nothing for this event.
+
+## Chosen idea
+- **Who:**
+- **What they lose (number + source):**
+- **The demo moment:**
+- **What's real (data, users, or bugs we didn't plant):**
+- **Why it needs the sponsor's tech:**
+- **Picked by the user on:**
+
+## Timeline (local time, IST; 86.5 h from Sun 29 Nov 15:00)
+| By | Milestone | Done |
+|---|---|---|
+| 40% · Tue 1 Dec 01:30 | Core flow live at the public URL: contract on diana, cross-VM call works from the site | |
+| 70% · Wed 2 Dec 03:30 | Judge path on the live URL, real txs. Feature freeze. | |
+| 80% · Wed 2 Dec 12:00 | Judge test done, fixes on the live URL | |
+| Wed 2 Dec 23:00 | Submitted (6.5 h before the deadline) | |
+
+Public updates: one X post with #BuildBeforeQDay and @QoreChain when the core flow is live (Tue 1 Dec), one with the video before submitting.
+
+## Judge-test findings
+- [finding] → [fix] → [re-tested on live: yes/no]
+
+## Links
+- Live (no sign-up):
+- Video:
+- Code:
+- Social post:
+
+## Retro (after results)
+- Result:
+- What placed in the track, and why:
+- What we'd do differently:
