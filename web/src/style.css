@@ -10,6 +10,8 @@
   --patra-3: #dccaad;
   --kansa: #2b1e17;      /* dark bronze, the ink */
   --kansa-2: #4a3628;
+  --kansa-night: #1a120b; /* the dark ground behind the bronze horse */
+  --seal-gold: #e2c08a;
   --dust: #75655a;       /* muted text */
   --tamra: #b0582f;      /* copper, the one loud colour */
   --tamra-deep: #8a4022;
@@ -288,10 +290,25 @@ figcaption strong { color: var(--kansa); font-weight: 500; }
 .facts dd { margin: 0; font-family: var(--mono); font-size: 14px; overflow-wrap: anywhere; white-space: pre-wrap; }
 
 /* ------------------------------------------------------------ now you try */
-.try { width: var(--wrap); margin: 0 auto; padding: 84px 0; border-top: 1.5px solid var(--kansa); }
-.try h2 { max-width: 24ch; }
+/* a dark bronze band: the horse sits top right, fixed in size, and fades into the ground */
+.try { background: var(--kansa-night); color: var(--patra); }
+.try .scene-img {
+  inset: 0 0 auto auto;
+  width: min(1100px, 76%);
+  height: auto;
+  aspect-ratio: 16 / 9;
+  -webkit-mask-image: linear-gradient(180deg, #000 74%, transparent 100%), linear-gradient(90deg, transparent 0%, #000 34%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(180deg, #000 74%, transparent 100%), linear-gradient(90deg, transparent 0%, #000 34%);
+  mask-composite: intersect;
+}
+.try-inner { width: var(--wrap); margin: 0 auto; padding: 112px 0 96px; }
+.try .section-head { min-height: 330px; max-width: 36em; }
+.try .eyebrow { color: var(--seal-gold); }
+.try h2 { --ink: var(--patra); --wet: var(--seal-gold); max-width: 13ch; }
+.try .note { color: rgba(242, 233, 218, .74); }
 .try-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
-.try-card { background: var(--patra-2); border-radius: 18px; padding: 26px 26px 22px; }
+.try-card { background: var(--patra-2); color: var(--kansa); border-radius: 18px; padding: 26px 26px 22px; box-shadow: 0 24px 60px rgba(0, 0, 0, .38); }
 .try-card h3 { font: 400 26px/1.15 var(--display); margin: 0 0 8px; }
 .try-card > p { margin: 0 0 18px; color: var(--kansa-2); }
 .try-card .btn[disabled] { opacity: .7; cursor: progress; transform: none; }
@@ -531,7 +548,10 @@ body.ready #attack-rows:not(.in) .verdict { opacity: 0; }
   .gap-text { padding: 72px 0 220px; }
   .gap-body { font-size: 18px; }
 
-  .ring-sec, .judge, .attacks, .proof, .try { padding: 60px 0; }
+  .ring-sec, .judge, .attacks, .proof { padding: 60px 0; }
+  .try .scene-img { width: 100%; height: 330px; aspect-ratio: auto; object-position: 80% 40%; }
+  .try-inner { padding: 252px 0 60px; }
+  .try .section-head { min-height: 0; }
   .try-grid { grid-template-columns: 1fr; }
   .try-card { padding: 20px 18px 18px; }
   .try-log li { grid-template-columns: 1fr; gap: 2px; }
