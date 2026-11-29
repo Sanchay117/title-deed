@@ -1,25 +1,10 @@
 import "./style.css";
-import { createPublicClient, decodeAbiParameters, defineChain, http, parseAbi, type Hex } from "viem";
-
+import { decodeAbiParameters, type Hex } from "viem";
 // Public QoreChain testnet endpoints. Since 28 Nov 2026 they answer browsers
 // directly (CORS), so this page reads the chain with no server in between.
-const EVM_RPC = "https://evm-testnet.qore.host";
-const REST = "https://api-testnet.qore.host";
-const EXPLORER_TX = "https://dashboard.qorechain.io/explorer/tx/";
-const REPO = "https://github.com/Sanchay117/title-deed";
+import { REST, TITLE_DEED_ABI as abi, client, initChecker, openChecker } from "./checker";
 
-const diana = defineChain({
-  id: 9800,
-  name: "QoreChain testnet",
-  nativeCurrency: { name: "QOR", symbol: "QOR", decimals: 18 },
-  rpcUrls: { default: { http: [EVM_RPC] } },
-});
-const client = createPublicClient({ chain: diana, transport: http() });
-const abi = parseAbi([
-  "function plot(uint256) view returns (address owner, uint64 sales, bytes32 docHash, string label)",
-  "function receiptReply(uint256, uint256) view returns (bytes)",
-  "function plotCount() view returns (uint256)",
-]);
+const REPO = "https://github.com/Sanchay117/title-deed";
 
 type TxRec = { label: string; lane: "native" | "evm"; hash: string; status: string; reason?: string };
 type Step = { key: string; title: string; txs: TxRec[]; facts: Record<string, string> };
@@ -41,7 +26,8 @@ type Run = {
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T | null;
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 const short = (h: string, a = 6, b = 4) => (h.length > a + b + 1 ? `${h.slice(0, a)}…${h.slice(-b)}` : h);
-const txLink = (h: string) => `<a class="hash" href="${EXPLORER_TX}${esc(h)}" target="_blank" rel="noopener">${esc(short(h, 10, 6))}</a>`;
+// every transaction opens the in-page checker (a cmd/ctrl-click opens it in a new tab)
+const txLink = (h: string) => `<a class="hash" href="?tx=${esc(h)}" data-tx="${esc(h)}" title="Check this transaction live">${esc(short(h, 10, 6))}</a>`;
 const setText = (id: string, v: string) => {
   const el = $(id);
   if (el && el.textContent !== v) {
@@ -92,6 +78,20 @@ function nameOf(run: Run, addr: string): string {
     if (v.evm.toLowerCase() === a || v.qor === addr) return { buyerA: "buyer A", buyerB: "buyer B", mallory: "the attacker" }[n] ?? n;
   }
   return short(addr);
+}
+
+/** The EVM window (a native, ML-DSA-87-signed tx) that admitted an EVM tx in the run. */
+function windowFor(run: Run, hash: string): string | undefined {
+  for (const s of run.steps) {
+    const i = s.txs.findIndex((t) => t.hash === hash);
+    if (i > 0) return [...s.txs.slice(0, i)].reverse().find((t) => t.lane === "native" && /window/.test(t.label))?.hash;
+  }
+  const atk = run.attacks.find((a) => a.tx === hash);
+  if (atk) {
+    const wins = run.steps.find((s) => s.key === "attacks")?.txs.filter((t) => /window/.test(t.label)) ?? [];
+    return (atk.key === "fake-title" ? wins.find((t) => /fake title/.test(t.label)) : wins.find((t) => !/fake title/.test(t.label)))?.hash;
+  }
+  return undefined;
 }
 
 const STORY: Record<string, string> = {
@@ -251,15 +251,24 @@ async function main() {
     return;
   }
   $("run-date")!.textContent = new Date(RUN.ranAt).toUTCString().replace(" GMT", " UTC");
+  const run = RUN;
+  initChecker(() => ({
+    receiptsContract: run.receiptsContract,
+    titleDeed: run.contract,
+    titleDeedQor: run.contractQor,
+    nameOf: (a) => nameOf(run, a),
+    windowFor: (h) => windowFor(run, h),
+  }));
   const sale = RUN.steps.find((s) => s.key === "sale")?.txs.find((t) => t.lane === "evm");
   if (sale) {
     const a = $<HTMLAnchorElement>("hero-tx");
     if (a) {
-      a.href = `${EXPLORER_TX}${sale.hash}`;
-      a.target = "_blank";
-      a.rel = "noopener";
+      a.href = `?tx=${sale.hash}`;
+      a.dataset.tx = sale.hash;
     }
   }
+  const asked = new URLSearchParams(location.search).get("tx");
+  if (asked && /^(0x)?[0-9a-fA-F]{64}$/.test(asked)) openChecker(asked);
   const repo = $<HTMLAnchorElement>("repo-link");
   if (repo) repo.href = REPO;
   renderSteps(RUN);

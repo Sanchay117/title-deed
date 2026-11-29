@@ -140,8 +140,10 @@
                 <circle class="blot" r="40" fill="none" stroke="#b0582f" stroke-width="3" />
                 <circle r="40" fill="url(#bronze)" />
                 <circle r="33" fill="none" stroke="#e2c08a" stroke-opacity=".55" stroke-width="1.5" />
-                <use class="seal-glyph" href="#mark-glyph" x="-16" y="-22" width="32" height="32" color="#e2c08a" />
-                <text class="seal-text" y="26" text-anchor="middle">ML-DSA-87</text>
+                <!-- glyph art spans y 8.5 to 35.4 of its 40 box; at 28 px wide it is 18.8 tall.
+                     Glyph (top -14.4) + 4 gap + 6 text cap height = a group centred on the seal. -->
+                <use class="seal-glyph" href="#mark-glyph" x="-14" y="-20.35" width="28" height="28" color="#e2c08a" />
+                <text class="seal-text" x="0" y="14.4" text-anchor="middle">ML-DSA-87</text>
               </g>
             </svg>
             <figcaption>
@@ -174,7 +176,7 @@
           <p class="eyebrow">The real sale, step by step</p>
           <h2>The seller signed two offers for one plot. One buyer got it. The other kept their money.</h2>
           <p class="note">Recorded on the QoreChain testnet (qorechain-diana) on <span id="run-date">…</span>. No wallet needed: every step links to its transaction. Test QOR has no value; the plot and deed are labelled samples.</p>
-          <p class="explorer-tip"><strong>Opening a transaction?</strong> The QoreChain explorer starts on mainnet. Click <em>Mainnet</em> in its top bar once to switch to <em>Testnet</em>, and every link on this page resolves.</p>
+          <p class="explorer-tip"><strong>Click any transaction to check it yourself.</strong> This page reads it live from the testnet's public endpoints and follows a sale across to the receipt it wrote on the Native lane. Each check also links to the QoreChain explorer, which opens on mainnet: switch it to Testnet in its top bar.</p>
         </header>
         <ol class="steps" id="steps"><li class="empty">Loading the recorded run…</li></ol>
       </section>
@@ -251,6 +253,17 @@
         </div>
       </section>
     </main>
+
+    <dialog id="checker" class="checker" aria-labelledby="checker-title">
+      <header class="checker-head">
+        <div>
+          <p class="eyebrow" id="checker-title">Checked live on qorechain-diana</p>
+          <p class="checker-hash"></p>
+        </div>
+        <button type="button" class="checker-close" data-close aria-label="Close">×</button>
+      </header>
+      <div class="checker-body"></div>
+    </dialog>
 
     <footer class="foot">
       <p>Title Deed is a testnet demo for Build Before Q-Day, the QoreChain developer fest. Test QOR has no value; the plot and deed are samples. Not legal advice and not a land registry.</p>
